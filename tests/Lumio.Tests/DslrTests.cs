@@ -92,18 +92,6 @@ public class DslrTests
     }
 
     [Fact]
-    public void DigiCamControlManager_FindExecutable_Returns_Null_Or_Valid_Path()
-    {
-        var configuredCustomPath = "non_existent_folder/CameraControl.exe";
-        var found = DigiCamControlManager.FindExecutable(configuredCustomPath);
-        // Should ignore non-existent path and either find installed or return null
-        if (found is not null)
-        {
-            Assert.True(System.IO.File.Exists(found));
-        }
-    }
-
-    [Fact]
     public void DigiCamStatus_Record_Holds_Expected_Defaults()
     {
         var status = new DigiCamStatus(

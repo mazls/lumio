@@ -125,7 +125,7 @@ Was in 1.2.x dazugekommen ist (Touch-Admin-Menü mit Tabs, Bildschirmtastatur, U
    - **Android (Tablets & Smartphones)**: Kiosk-App mit Vollbild-Modus, dauerhaft eingeschaltetem Bildschirm und Touch-Bedienung (siehe [Android-App](#android-app-))
 2. **Kameras**:
    - **DSLR & Spiegellose Kameras**: Nikon, Canon, Sony, Fujifilm, Panasonic Lumix, Olympus
-     - *Windows*: Über digiCamControl (kostenlos, MIT-Lizenz) oder direkte PTP-Erkennung
+     - *Windows*: Eingebauter Treiber per USB (PTP/WPD) – ohne Zusatzprogramm
      - *Linux*: Nativ über gphoto2
      - *Android*:
        - **Nikon D5600 via USB-OTG (PTP)**: Eigener PTP-Treiber in C# – löst aus, streamt Live-View und holt das Foto direkt aufs Gerät. *(Tipp: Flugmodus an der Kamera einschalten, damit SnapBridge/Bluetooth den USB-Port nicht blockiert.)*
@@ -257,7 +257,7 @@ powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 - `src/Lumio.App.Avalonia`: Desktop-Starter für Windows, Linux & Raspberry Pi
 - `src/Lumio.App.Android`: Android-App (.apk) für Tablets & Handys (PTP-Treiber für die D5600, eigener UVC/UAC-Treiber für die Z 50 II, Camera2, MP4-Videobotschaften, Kiosk-Modus)
 - `src/Lumio.Core`: Session-Ablauf, State Machine, Einstellungen & Speicherlogik
-- `src/Lumio.Camera`: Multi-Vendor DSLR-Treiber (Nikon, Canon, Sony via digiCamControl & gphoto2), Webcams & Testkamera
+- `src/Lumio.Camera`: Multi-Vendor DSLR-Treiber (Nikon, Canon, Sony – Windows eingebaut, Linux über gphoto2), Webcams & Testkamera
 - `src/Lumio.Imaging`: SkiaSharp 300-DPI Collagen-Renderer & GIF/Boomerang/Video-Encoder
 - `src/Lumio.Printing`: Canon Selphy Spooler & CUPS-Integration
 - `tests/Lumio.Tests`: 31 automatisierte Unit-Tests für Core, Templates, Collagen, GIF & DSLR
@@ -278,7 +278,7 @@ Versionen bis einschließlich 1.3.9 wurden unter der „Lumio Fair-Use & Event L
 - **SkiaSharp** (Google Skia Wrapper) – MIT Lizenz
 - **Avalonia UI** – MIT Lizenz
 - **XamlAnimatedGif** – Apache-2.0 Lizenz
-- **digiCamControl** (Kamera-Brücke) – MIT Lizenz (Copyright 2014 Duka Istvan)
+- **digiCamControl-Kamerabibliotheken** (CameraControl.Devices) – MIT Lizenz (Copyright 2014 Duka Istvan)
 - **gphoto2 & CUPS** – Auf Linux als externe System-Tools aufgerufen (GPL/LGPL/Apache)
 - **Outfit Font** – SIL Open Font License 1.1
 
