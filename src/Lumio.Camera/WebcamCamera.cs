@@ -481,7 +481,10 @@ using Lumio.Core.Settings;
 
 namespace Lumio.Camera;
 
-/// <summary>Linux / Raspberry Pi Camera implementation (v4l2 via ffmpeg / libcamera / fallback).</summary>
+/// <summary>
+/// Linux / Raspberry Pi (v4l2 via ffmpeg / libcamera) and macOS (AVFoundation via ffmpeg) camera implementation,
+/// with the simulated camera as fallback.
+/// </summary>
 public sealed class WebcamCamera : ICameraService
 {
     private readonly string? _requestedDeviceId;
@@ -526,6 +529,14 @@ public sealed class WebcamCamera : ICameraService
     public static Task<IReadOnlyList<CameraDeviceInfo>> FindDevicesAsync()
     {
         var list = new List<CameraDeviceInfo>();
+        if (OperatingSystem.IsMacOS())
+        {
+            list.AddRange(FindMacDevices());
+            if (list.Count == 0)
+                list.Add(new CameraDeviceInfo("simulated", "Virtuelle Kamera (Testmodus)"));
+            return Task.FromResult<IReadOnlyList<CameraDeviceInfo>>(list);
+        }
+
         try
         {
             // Scan /sys/class/video4linux to get accurate camera names (e.g. "Anker PowerConf C200")
@@ -569,6 +580,77 @@ public sealed class WebcamCamera : ICameraService
         return Task.FromResult<IReadOnlyList<CameraDeviceInfo>>(list);
     }
 
+    private const string MacDevicePrefix = "avf:";
+
+    private static bool IsFfmpegDevice(string id) =>
+        id.StartsWith("/dev/video", StringComparison.Ordinal) || id.StartsWith(MacDevicePrefix, StringComparison.Ordinal);
+
+    /// <summary>ffmpeg input options for a v4l2 node (Linux) or an AVFoundation camera name (macOS).</summary>
+    private static string InputArguments(string device, int width, int height)
+    {
+        if (device.StartsWith(MacDevicePrefix, StringComparison.Ordinal))
+        {
+            // AVFoundation rejects ffmpeg's default 29.97 fps on most cameras; "name:none" = video without audio
+            var name = device[MacDevicePrefix.Length..].Replace("\"", "\\\"");
+            return $"-f avfoundation -framerate 30 -pixel_format nv12 -video_size {width}x{height} -i \"{name}:none\"";
+        }
+        return $"-f v4l2 -video_size {width}x{height} -i \"{device}\"";
+    }
+
+    /// <summary>Cameras macOS offers through AVFoundation (built-in FaceTime camera, USB webcams, iPhone Continuity Camera).</summary>
+    private static List<CameraDeviceInfo> FindMacDevices()
+    {
+        var list = new List<CameraDeviceInfo>();
+        var ffmpeg = Lumio.Core.ExternalTools.Find("ffmpeg");
+        if (ffmpeg is null)
+            return list;
+
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = "-hide_banner -f avfoundation -list_devices true -i \"\"",
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            });
+            if (proc is null)
+                return list;
+
+            // [AVFoundation indev @ 0x...] AVFoundation video devices:
+            // [AVFoundation indev @ 0x...] [0] FaceTime HD Camera
+            // [AVFoundation indev @ 0x...] [1] Capture screen 0
+            // [AVFoundation indev @ 0x...] AVFoundation audio devices:
+            var output = proc.StandardError.ReadToEnd();
+            proc.WaitForExit(3000);
+
+            var inVideo = false;
+            foreach (var raw in output.Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.Contains("video devices:", StringComparison.OrdinalIgnoreCase)) { inVideo = true; continue; }
+                if (line.Contains("audio devices:", StringComparison.OrdinalIgnoreCase)) { inVideo = false; continue; }
+                if (!inVideo)
+                    continue;
+
+                var match = System.Text.RegularExpressions.Regex.Match(line, @"\]\s*\[(\d+)\]\s+(.+?)(?:\s+\[uid:[^\]]*\])?$");
+                if (!match.Success)
+                    continue;
+                var name = match.Groups[2].Value.Trim();
+                if (name.StartsWith("Capture screen", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                list.Add(new CameraDeviceInfo(MacDevicePrefix + name, name));
+            }
+        }
+        catch
+        {
+            // ffmpeg missing or not runnable
+        }
+        return list;
+    }
+
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
     {
         Status = CameraStatus.Connecting;
@@ -577,10 +659,10 @@ public sealed class WebcamCamera : ICameraService
         var selected = (!string.IsNullOrEmpty(_requestedDeviceId)
             ? devices.FirstOrDefault(d => d.Id == _requestedDeviceId)
             : null)
-            ?? devices.FirstOrDefault(d => d.Id.StartsWith("/dev/video"))
+            ?? devices.FirstOrDefault(d => IsFfmpegDevice(d.Id))
             ?? devices.FirstOrDefault();
 
-        if (selected is not null && selected.Id.StartsWith("/dev/video"))
+        if (selected is not null && IsFfmpegDevice(selected.Id))
         {
             _activeDevice = selected.Id;
             DisplayName = selected.Name;
@@ -610,8 +692,8 @@ public sealed class WebcamCamera : ICameraService
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "ffmpeg",
-                Arguments = $"-hide_banner -loglevel error -f v4l2 -video_size 1280x720 -i \"{_activeDevice}\" -r 25 -f image2pipe -vcodec mjpeg -q:v 3 pipe:1",
+                FileName = Lumio.Core.ExternalTools.Resolve("ffmpeg"),
+                Arguments = $"-hide_banner -loglevel error {InputArguments(_activeDevice, 1280, 720)} -r 25 -f image2pipe -vcodec mjpeg -q:v 3 pipe:1",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -726,8 +808,8 @@ public sealed class WebcamCamera : ICameraService
                 var tempFile = Path.Combine(Path.GetTempPath(), $"webcam_{Guid.NewGuid():N}.jpg");
                 using var proc = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "ffmpeg",
-                    Arguments = $"-y -hide_banner -loglevel error -f v4l2 -video_size 1920x1080 -i \"{_activeDevice}\" -vframes 1 \"{tempFile}\"",
+                    FileName = Lumio.Core.ExternalTools.Resolve("ffmpeg"),
+                    Arguments = $"-y -hide_banner -loglevel error {InputArguments(_activeDevice, 1920, 1080)} -vframes 1 \"{tempFile}\"",
                     UseShellExecute = false,
                     CreateNoWindow = true,
                 });

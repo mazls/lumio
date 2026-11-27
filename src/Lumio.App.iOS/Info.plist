@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Lumio</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <!-- iPad only: the kiosk layout is made for tablet screens -->
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>2</integer>
+    </array>
+    <key>UIRequiresFullScreen</key>
+    <true/>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    </array>
+    <!-- UIKit scene lifecycle (required from iPadOS 27); Avalonia's app delegate supplies its scene delegate -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+    </dict>
+    <key>UIStatusBarHidden</key>
+    <true/>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+    <!-- Without a launch screen iOS runs the app letterboxed in a legacy resolution -->
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIImageRespectsSafeAreaInsets</key>
+        <false/>
+    </dict>
+    <key>XSAppIconAssets</key>
+    <string>Assets.xcassets/AppIcon.appiconset</string>
+
+    <key>NSCameraUsageDescription</key>
+    <string>Lumio nimmt mit der Kamera die Fotos der Fotobox auf.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Lumio nimmt den Ton für Videobotschaften auf.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Lumio sucht im WLAN nach Fotodruckern wie dem Canon Selphy.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_ipp._tcp</string>
+    </array>
+    <!-- IPP printers in the WLAN only speak plain HTTP -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+
+    <!-- Photos are saved to "Auf meinem iPad > Lumio" in the Files app -->
+    <key>UIFileSharingEnabled</key>
+    <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+</dict>
+</plist>

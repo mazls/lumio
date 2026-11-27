@@ -259,10 +259,14 @@ public sealed class EventStorage
         return photos.Count > 0 ? photos[0] : null;
     }
 
+    private static readonly char[] InvalidFileNameChars =
+        ['"', '<', '>', '|', ':', '*', '?', '\\', '/', .. Enumerable.Range(0, 32).Select(i => (char)i)];
+
     internal static string SanitizeFileName(string name)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim().Trim('.');
+        // The Windows set on every platform: photos are copied to FAT/exFAT USB sticks, and macOS/Linux would
+        // otherwise allow ':' '?' '<' ... in folder names that those sticks (and Windows PCs) reject
+        var cleaned = new string(name.Select(c => InvalidFileNameChars.Contains(c) ? '_' : c).ToArray()).Trim().Trim('.');
         return string.IsNullOrWhiteSpace(cleaned) ? "Event" : cleaned;
     }
 }

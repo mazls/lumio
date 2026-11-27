@@ -31,8 +31,12 @@ public static class UsbDriveDetector
                 var root = drive.RootDirectory.FullName;
                 var isLinuxMedia = root.StartsWith("/media", StringComparison.OrdinalIgnoreCase)
                                    || root.StartsWith("/run/media", StringComparison.OrdinalIgnoreCase);
+                // macOS mounts USB sticks under /Volumes; "/Volumes/Macintosh HD" is only a link to the system disk
+                var isMacVolume = OperatingSystem.IsMacOS()
+                                  && root.StartsWith("/Volumes/", StringComparison.Ordinal)
+                                  && new DirectoryInfo(root).LinkTarget is null;
 
-                if (isRemovable || isLinuxMedia)
+                if (isRemovable || isLinuxMedia || isMacVolume)
                 {
                     var label = !string.IsNullOrWhiteSpace(drive.VolumeLabel)
                         ? drive.VolumeLabel

@@ -15,7 +15,7 @@ namespace Lumio.Camera;
 /// <summary>
 /// Universal DSLR and Mirrorless camera driver supporting Nikon, Canon, Sony, Fuji, etc.
 /// - Windows: In-process direct USB tethering engine via WPD / PTP (just like dslrBooth, zero external software)
-/// - Linux: gphoto2 CLI &amp; MJPEG movie streaming
+/// - Linux / macOS: gphoto2 CLI &amp; MJPEG movie streaming
 /// </summary>
 public class DslrCamera : ICameraService
 {
@@ -201,11 +201,12 @@ public class DslrCamera : ICameraService
         return await Task.Run(() =>
         {
             var results = new List<CameraDeviceInfo>();
+            Lumio.Core.ExternalTools.ReleaseCameraFromMacOS();
             try
             {
                 using var proc = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "gphoto2",
+                    FileName = Lumio.Core.ExternalTools.Resolve("gphoto2"),
                     Arguments = "--auto-detect",
                     RedirectStandardOutput = true,
                     UseShellExecute = false,
@@ -311,7 +312,7 @@ public class DslrCamera : ICameraService
         }
         else
         {
-            // Linux via gphoto2
+            // Linux / macOS via gphoto2
             var devices = await FindLinuxDevicesAsync();
             if (devices.Count > 0)
             {
@@ -325,8 +326,11 @@ public class DslrCamera : ICameraService
                 "Keine DSLR/Systemkamera per USB gefunden (gphoto2).\n\n" +
                 "Prüfe:\n" +
                 "1. Ist die Kamera (Nikon, Canon, Sony, Fuji) per USB verbunden und an?\n" +
-                "2. Ist gphoto2 installiert? (sudo pacman -S gphoto2 oder sudo apt install gphoto2)\n" +
-                "3. Blockiert ein Hintergrunddienst den USB-Port? (killall gvfs-gphoto2-volume-monitor)");
+                (OperatingSystem.IsMacOS()
+                    ? "2. Ist die Kamera im USB-Modus 'PTP' bzw. 'PC-Verbindung'?\n" +
+                      "3. Fotos, Digitale Bilder oder andere Kamera-Apps schließen."
+                    : "2. Ist gphoto2 installiert? (sudo pacman -S gphoto2 oder sudo apt install gphoto2)\n" +
+                      "3. Blockiert ein Hintergrunddienst den USB-Port? (killall gvfs-gphoto2-volume-monitor)"));
         }
     }
 
@@ -361,7 +365,7 @@ public class DslrCamera : ICameraService
         {
             _liveViewTask = Task.Run(() => RunDigiCamLiveViewLoopAsync(token), CancellationToken.None);
         }
-        else if (OperatingSystem.IsLinux())
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         {
             _liveViewTask = Task.Run(() => RunGPhoto2LiveViewLoopAsync(token), CancellationToken.None);
         }
@@ -517,14 +521,15 @@ public class DslrCamera : ICameraService
                 Debug.WriteLine($"digiCamControl capture error: {ex.Message}");
             }
         }
-        else if (OperatingSystem.IsLinux())
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         {
             var tempFile = Path.Combine(Path.GetTempPath(), $"lumio_dslr_{Guid.NewGuid():N}.jpg");
+            Lumio.Core.ExternalTools.ReleaseCameraFromMacOS();
             try
             {
                 using var proc = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "gphoto2",
+                    FileName = Lumio.Core.ExternalTools.Resolve("gphoto2"),
                     Arguments = $"--capture-image-and-download --filename \"{tempFile}\" --force-overwrite",
                     UseShellExecute = false,
                     CreateNoWindow = true,
@@ -609,7 +614,7 @@ public class DslrCamera : ICameraService
             }
             catch { }
         }
-        else if (OperatingSystem.IsLinux())
+        else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
         {
             try
             {
@@ -625,7 +630,7 @@ public class DslrCamera : ICameraService
                 {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = "gphoto2",
+                        FileName = Lumio.Core.ExternalTools.Resolve("gphoto2"),
                         Arguments = string.Join(" ", args),
                         UseShellExecute = false,
                         CreateNoWindow = true,
@@ -724,11 +729,12 @@ public class DslrCamera : ICameraService
     private async Task RunGPhoto2LiveViewLoopAsync(CancellationToken token)
     {
         Process? proc = null;
+        Lumio.Core.ExternalTools.ReleaseCameraFromMacOS();
         try
         {
             proc = Process.Start(new ProcessStartInfo
             {
-                FileName = "gphoto2",
+                FileName = Lumio.Core.ExternalTools.Resolve("gphoto2"),
                 Arguments = "--capture-movie --stdout",
                 RedirectStandardOutput = true,
                 UseShellExecute = false,

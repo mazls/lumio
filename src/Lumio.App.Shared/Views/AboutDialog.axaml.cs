@@ -15,7 +15,10 @@ public partial class AboutDialog : UserControl
     public AboutDialog()
     {
         InitializeComponent();
-        var edition = OperatingSystem.IsAndroid() ? "Android Edition" : "Raspberry Pi / Linux Edition";
+        var edition = OperatingSystem.IsAndroid() ? "Android Edition"
+            : OperatingSystem.IsIOS() ? "iPad Edition"
+            : OperatingSystem.IsMacOS() ? "macOS Edition"
+            : "Raspberry Pi / Linux Edition";
         VersionText.Text = $"Version {Lumio.Core.Updates.UpdateChecker.CurrentVersion.ToString(3)} • {edition}";
         if (OperatingSystem.IsAndroid())
         {

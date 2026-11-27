@@ -27,6 +27,12 @@ Kein Abo, kein Lizenz-Wahnsinn, keine Internetpflicht auf der Feier und komplett
 
 ---
 
+## Neu in Version 1.5.0: Lumio für Mac & iPad 🍎
+
+- 💻 **macOS**: `Lumio.app` für Apple-Chip-Macs – entpacken, starten, fertig. ffmpeg und gphoto2 sind eingebaut: FaceTime-Kamera, USB-Webcams, iPhone als Kamera und Spiegelreflex-/Systemkameras per USB.
+- 📱 **iPad**: Tablet-Kamera, USB-C-Webcams (ab iPadOS 17) und Selphy-Druck per WLAN – Installation siehe [Mac & iPad](#mac--ipad-).
+- 🛠️ Eventnamen mit Sonderzeichen ergeben keine Ordner mehr, die sich nicht auf USB-Sticks kopieren lassen.
+
 ## Neu in Version 1.4.0: Drucken per USB & neue Lizenz 🖨️
 
 - 🔌 **Selphy per USB am Handy oder Tablet**: Kamera, Drucker und Strom an einen USB-Hub – kein WLAN nötig.
@@ -123,6 +129,8 @@ Was in 1.2.x dazugekommen ist (Touch-Admin-Menü mit Tabs, Bildschirmtastatur, U
    - **Linux PC (linux-x64)**: Arch Linux, CachyOS, Ubuntu, Debian, Fedora etc.
    - **Raspberry Pi (linux-arm64)**: Raspberry Pi 4 & Raspberry Pi 5 (64-Bit Raspberry Pi OS / Debian)
    - **Android (Tablets & Smartphones)**: Kiosk-App mit Vollbild-Modus, dauerhaft eingeschaltetem Bildschirm und Touch-Bedienung (siehe [Android-App](#android-app-))
+   - **macOS (Apple-Chip & Intel)**: `Lumio.app` – auf Apple-Chip-Macs mit eingebautem ffmpeg und gphoto2, nichts nachzuinstallieren
+   - **iPad (iPadOS 16+)**: Kiosk-App mit Tablet-Kamera, USB-C-Webcams (ab iPadOS 17) und Selphy-Druck per WLAN
 2. **Kameras**:
    - **DSLR & Spiegellose Kameras**: Nikon, Canon, Sony, Fujifilm, Panasonic Lumix, Olympus
      - *Windows*: Eingebauter Treiber per USB (PTP/WPD) – ohne Zusatzprogramm
@@ -148,6 +156,9 @@ Einfach unter **[Releases](https://github.com/mazls/lumio/releases)** die passen
 - **`Lumio-linux-x64.zip`** für **Linux PCs** (CachyOS, Arch Linux, Ubuntu, Debian, Fedora etc.)
 - **`Lumio-linux-arm64.zip`** für **Raspberry Pi 4 / 5** (64-Bit OS)
 - **`Lumio-android.apk`** für **Android-Tablets & -Handys** (Installation siehe [Android-App](#android-app-))
+- **`Lumio-macOS-arm64.zip`** für **Macs mit Apple-Chip** (M1 und neuer) – entpacken, `Lumio.app` per Rechtsklick › „Öffnen“ starten (nur beim ersten Mal nötig)
+- **`Lumio-macOS-x64.zip`** für **Intel-Macs** (zusätzlich `brew install ffmpeg gphoto2`)
+- **`Lumio-iPad.ipa`** für das **iPad** (unsigniert – mit [Sideloadly](https://sideloadly.io) oder AltStore und der eigenen Apple-ID installieren)
 
 Es muss keine .NET Runtime vorinstalliert sein, da alle Releases komplett eigenständig gebündelt (self-contained) sind.
 
@@ -215,6 +226,38 @@ Praktisch, wenn du Lumio auf mehreren Geräten installierst oder selbst baust.
 - **Akku-Sparmodus** einschalten (Admin-Menü → Kamera) – dann hält auch der Kamera-Akku den ganzen Abend.
 - Mit der Android-Funktion **„App-Fixierung“** (*Einstellungen → Sicherheit*) kommen die Gäste nicht aus Lumio heraus.
 
+## Mac & iPad 🍎
+
+### Mac
+1. **`Lumio-macOS-arm64.zip`** (Apple-Chip, M1 und neuer) bzw. **`Lumio-macOS-x64.zip`** (Intel) unter [Releases](https://github.com/mazls/lumio/releases) laden und entpacken.
+2. `Lumio.app` in den Ordner *Programme* ziehen.
+3. **Beim ersten Start**: Rechtsklick auf `Lumio.app` › **„Öffnen“** › „Öffnen“ bestätigen (die App ist nicht von Apple notarisiert). Kommt nur die Meldung „kann nicht geöffnet werden“: *Systemeinstellungen › Datenschutz & Sicherheit* › ganz unten **„Dennoch öffnen“**.
+4. Kamera- und Mikrofon-Zugriff erlauben – fertig.
+
+Auf Apple-Chip-Macs ist alles enthalten. Auf **Intel-Macs** zusätzlich einmal [Homebrew](https://brew.sh) installieren und `brew install ffmpeg gphoto2` ausführen.
+
+### iPad (Sideloading)
+Lumio ist (noch) nicht im App Store. Die **`Lumio-iPad.ipa`** aus den [Releases](https://github.com/mazls/lumio/releases) ist unsigniert und wird beim Installieren mit **deiner eigenen Apple-ID** signiert. Dafür brauchst du einmalig einen Windows-PC oder Mac und ein USB-Kabel.
+
+**Mit Sideloadly (Windows & Mac, am einfachsten)**
+1. [Sideloadly](https://sideloadly.io) installieren. Unter Windows zusätzlich **iTunes** und **iCloud** direkt von apple.com (nicht aus dem Microsoft Store).
+2. iPad per USB anschließen, entsperren und **„Diesem Computer vertrauen“** bestätigen.
+3. In Sideloadly: `Lumio-iPad.ipa` ins Fenster ziehen, deine **Apple-ID** eintragen, auf **Start** klicken und das Apple-ID-Passwort (ggf. 2FA-Code) eingeben.
+4. Auf dem iPad den **Entwicklermodus** einschalten: *Einstellungen › Datenschutz & Sicherheit › Entwicklermodus* › an › Neustart › „Einschalten“ bestätigen.
+5. Dem Profil vertrauen: *Einstellungen › Allgemein › VPN & Geräteverwaltung* › deine Apple-ID › **„Vertrauen“**.
+6. Lumio starten und Kamera, Mikrofon und **lokales Netzwerk** (für den Selphy-Druck) erlauben.
+
+**Wichtig – Ablauf nach 7 Tagen:** Mit einer kostenlosen Apple-ID läuft die Signatur nach **7 Tagen** ab, danach startet Lumio nicht mehr (Fotos bleiben erhalten). Einfach vor dem Event Schritt 3 wiederholen – oder in Sideloadly *„Automatisch erneuern“* aktivieren. Mit einem bezahlten Apple-Entwickler-Konto (99 €/Jahr) hält die Installation ein Jahr. Kostenlose Apple-IDs dürfen bis zu 3 solcher Apps gleichzeitig installiert haben.
+
+**Alternativ mit AltStore**: [AltServer](https://altstore.io) auf PC/Mac installieren, AltStore aufs iPad bringen, dann in AltStore › *Meine Apps* › **„+“** die `Lumio-iPad.ipa` auswählen. AltStore erneuert die Signatur im Hintergrund, solange PC/Mac im selben WLAN läuft.
+
+**Selbst bauen (Mac mit Xcode)**: `./build-ipad.sh` baut Lumio, signiert mit deiner Apple-ID und installiert es aufs angeschlossene iPad (einmalige Einrichtung steht im Skript).
+
+### Tipps für das iPad auf Events
+- Mit **„Geführter Zugriff“** (*Einstellungen › Bedienungshilfen › Geführter Zugriff*, dann dreimal Seitentaste) kommen die Gäste nicht aus Lumio heraus.
+- Fotos findest du in der **Dateien-App** unter *Auf meinem iPad › Lumio* – von dort per AirDrop, USB-Stick oder Cloud weitergeben.
+- Der Selphy muss im **selben WLAN** sein wie das iPad.
+
 ---
 
 ## Bedienung
@@ -251,10 +294,19 @@ powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 .\install-android.bat
 ```
 
+Auf dem Mac (mit Xcode und .NET 10):
+```bash
+./build-macos.sh              # dist/macos/Lumio.app (Apple-Chip, ffmpeg & gphoto2 eingebettet)
+./build-macos.sh osx-x64      # Intel-Version
+./build-ipad.sh --sim         # iPad-App im Simulator starten
+./build-ipad.sh               # aufs angeschlossene iPad installieren
+```
+
 ### Projektstruktur
 - `src/Lumio.App`: WPF-Oberfläche für Windows (Touch-Kiosk, Themes, Dialoge)
 - `src/Lumio.App.Shared`: Gemeinsame Cross-Platform Avalonia UI-Komponenten (Views, Modale, Styles, Assets)
-- `src/Lumio.App.Avalonia`: Desktop-Starter für Windows, Linux & Raspberry Pi
+- `src/Lumio.App.Avalonia`: Desktop-Starter für Linux, Raspberry Pi & macOS
+- `src/Lumio.App.iOS`: iPad-App (AVFoundation-Kamera, Bonjour/IPP-Druck, Dateien-App)
 - `src/Lumio.App.Android`: Android-App (.apk) für Tablets & Handys (PTP-Treiber für die D5600, eigener UVC/UAC-Treiber für die Z 50 II, Camera2, MP4-Videobotschaften, Kiosk-Modus)
 - `src/Lumio.Core`: Session-Ablauf, State Machine, Einstellungen & Speicherlogik
 - `src/Lumio.Camera`: Multi-Vendor DSLR-Treiber (Nikon, Canon, Sony – Windows eingebaut, Linux über gphoto2), Webcams & Testkamera
@@ -280,6 +332,7 @@ Versionen bis einschließlich 1.3.9 wurden unter der „Lumio Fair-Use & Event L
 - **XamlAnimatedGif** – Apache-2.0 Lizenz
 - **digiCamControl-Kamerabibliotheken** (CameraControl.Devices) – MIT Lizenz (Copyright 2014 Duka Istvan)
 - **gphoto2 & CUPS** – Auf Linux als externe System-Tools aufgerufen (GPL/LGPL/Apache)
+- **FFmpeg & gphoto2 in der macOS-App** – als eigenständige Programme mitgeliefert (GPL/LGPL). Quellcode: [ffmpeg.org](https://ffmpeg.org/download.html), [gphoto.org](http://www.gphoto.org/proj/); die Build-Rezepte stammen von [Homebrew](https://github.com/Homebrew/homebrew-core)
 - **Outfit Font** – SIL Open Font License 1.1
 
 Das vollständige Änderungsprotokoll aller Versionen findest du im **[CHANGELOG.md](CHANGELOG.md)**.

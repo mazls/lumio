@@ -4,6 +4,7 @@
     <Project Path="src/Lumio.App.Shared/Lumio.App.Shared.csproj" />
     <Project Path="src/Lumio.App.Avalonia/Lumio.App.Avalonia.csproj" />
     <Project Path="src/Lumio.App.Android/Lumio.App.Android.csproj" />
+    <Project Path="src/Lumio.App.iOS/Lumio.App.iOS.csproj" />
     <Project Path="src/Lumio.Camera/Lumio.Camera.csproj" />
     <Project Path="src/Lumio.Core/Lumio.Core.csproj" />
     <Project Path="src/Lumio.Imaging/Lumio.Imaging.csproj" />

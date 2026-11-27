@@ -27,6 +27,7 @@ public sealed class VideoRecorder : IDisposable
     private string? _tempAviPath;
     private string? _tempWavPath;
     private Process? _linuxArecordProc;
+    private Process? _macAudioProc;
     private bool _isRecording;
     private DateTime _recordStartTime;
     private DateTime _lastFrameTime = DateTime.MinValue;
@@ -406,6 +407,19 @@ public sealed class VideoRecorder : IDisposable
                 };
                 _linuxArecordProc = Process.Start(psi);
             }
+            else if (OperatingSystem.IsMacOS() && FindFfmpegExecutable() is { } ffmpeg)
+            {
+                // macOS: default microphone through AVFoundation (":default" = no video, default audio device)
+                var psi = new ProcessStartInfo
+                {
+                    FileName = ffmpeg,
+                    Arguments = $"-hide_banner -loglevel error -y -f avfoundation -i \":default\" -ac 1 -ar 44100 \"{wavPath}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true,
+                };
+                _macAudioProc = Process.Start(psi);
+            }
         }
         catch
         {
@@ -435,6 +449,26 @@ public sealed class VideoRecorder : IDisposable
                     _linuxArecordProc.Kill();
                     _linuxArecordProc.Dispose();
                     _linuxArecordProc = null;
+                }
+            }
+            else if (_macAudioProc is not null)
+            {
+                // "q" lets ffmpeg finish the WAV header; killing it would leave a broken file
+                var proc = _macAudioProc;
+                _macAudioProc = null;
+                try
+                {
+                    if (!proc.HasExited)
+                    {
+                        proc.StandardInput.Write('q');
+                        proc.StandardInput.Flush();
+                        if (!proc.WaitForExit(2000))
+                            proc.Kill();
+                    }
+                }
+                finally
+                {
+                    proc.Dispose();
                 }
             }
         }
@@ -494,7 +528,7 @@ public sealed class VideoRecorder : IDisposable
     {
         var names = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
             ? new[] { "ffmpeg.exe", "ffmpeg" }
-            : new[] { "ffmpeg", "/usr/bin/ffmpeg", "/usr/local/bin/ffmpeg" };
+            : new[] { Lumio.Core.ExternalTools.Resolve("ffmpeg") };
 
         foreach (var name in names)
         {

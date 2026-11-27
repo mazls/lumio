@@ -314,7 +314,7 @@ public partial class AdminDashboardDialog : UserControl
 
     #region On-Screen Keyboard Handling
 
-    private void OnInputGotFocus(object? sender, global::Avalonia.Input.GotFocusEventArgs e)
+    private void OnInputGotFocus(object? sender, global::Avalonia.Input.FocusChangedEventArgs e)
     {
         if (sender is TextBox tb)
         {

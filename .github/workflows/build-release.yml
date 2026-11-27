@@ -12,8 +12,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build & Package Lumio
+  windows:
+    name: Windows, Linux & Android
     runs-on: windows-latest
 
     steps:
@@ -36,8 +36,9 @@ jobs:
           dotnet workload install android
           dotnet build src/Lumio.App.Android/Lumio.App.Android.csproj -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$env:ANDROID_HOME" -p:JavaSdkDirectory="$env:JAVA_HOME" -p:AcceptAndroidSDKLicenses=True -nologo
 
+      # Not the whole solution: it also holds the iPad app, which only builds on macOS
       - name: Restore Dependencies
-        run: dotnet restore Lumio.slnx
+        run: dotnet restore tests/Lumio.Tests/Lumio.Tests.csproj
 
       - name: Run Unit Tests
         run: dotnet test tests/Lumio.Tests/Lumio.Tests.csproj -c Release --no-restore --verbosity normal
@@ -102,11 +103,96 @@ jobs:
       - name: Upload Artifacts (Action Run)
         uses: actions/upload-artifact@v4
         with:
-          name: Lumio-Builds
+          name: Lumio-Windows-Linux-Android
           path: |
             ./dist/*.zip
             ./dist/Lumio-android.apk
             ./dist/Lumio-android.aab
+
+
+  apple:
+    name: macOS & iPad
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The .NET iOS workload needs the newest Xcode of the runner image
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install .NET iOS Workload
+        run: dotnet workload install ios
+
+      - name: Run Unit Tests
+        run: dotnet test tests/Lumio.Tests/Lumio.Tests.csproj -c Release
+
+      # Apple silicon: ffmpeg + gphoto2 from Homebrew are embedded in Lumio.app. Intel: built on this ARM runner,
+      # so without embedded tools (users install them with Homebrew)
+      - name: Build macOS App (Apple silicon & Intel)
+        run: |
+          ./build-macos.sh osx-arm64
+          ./build-macos.sh osx-x64
+          mkdir -p out
+          cp dist/macos/Lumio-macOS-arm64.zip dist/macos/Lumio-macOS-x64.zip out/
+
+      - name: Build iPad App
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          SIGNING=(-p:EnableCodeSigning=false)
+          if [ -n "$IOS_CERTIFICATE_P12_BASE64" ] && [ -n "$IOS_PROVISIONING_PROFILE_BASE64" ]; then
+            # Signed with your Apple certificate + provisioning profile (ad hoc / development)
+            KEYCHAIN="$RUNNER_TEMP/lumio.keychain-db"
+            security create-keychain -p ci "$KEYCHAIN"
+            security set-keychain-settings -lut 3600 "$KEYCHAIN"
+            security unlock-keychain -p ci "$KEYCHAIN"
+            echo "$IOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$IOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple: -s -k ci "$KEYCHAIN" >/dev/null
+            security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/lumio.mobileprovision"
+            IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(.*\)"/\1/p' | head -1)"
+            SIGNING=(-p:CodesignKey="$IDENTITY")
+          else
+            echo "::warning::No iOS signing certificate configured (IOS_CERTIFICATE_P12_BASE64) - the IPA is unsigned (install with Sideloadly/AltStore)."
+          fi
+          dotnet publish src/Lumio.App.iOS/Lumio.App.iOS.csproj -c Release -r ios-arm64 -p:BuildIpa=true -o dist/ipad -nologo "${SIGNING[@]}"
+          cp dist/ipad/Lumio.ipa out/Lumio-iPad.ipa
+
+      - name: Upload Artifacts (Action Run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumio-macOS-iPad
+          path: out/*
+
+  release:
+    name: Publish Release
+    needs: [ windows, apple ]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Builds
+        uses: actions/download-artifact@v4
+        with:
+          path: ./dist
+          merge-multiple: true
+
+      - name: List Builds
+        run: ls -la ./dist
 
       - name: Create GitHub Release (on Tag)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -114,18 +200,21 @@ jobs:
         with:
           name: "Lumio Release ${{ github.ref_name }}"
           body: |
-            ## Lumio Release ${{ github.ref_name }} – Drucken per USB & neue Lizenz 🖨️
+            ## Lumio Release ${{ github.ref_name }} – Lumio für Mac & iPad 🍎
 
-            Der Canon Selphy druckt jetzt auch per USB direkt vom Handy oder Tablet – Kamera, Drucker und Strom passen an einen USB-Hub, ganz ohne WLAN.
+            Lumio läuft jetzt auch auf dem Mac und auf dem iPad.
 
             ### Highlights
-            - **Selphy per USB auf Android** (z. B. CP1300, CP1500): erscheint als „(USB)“ in der Druckerauswahl.
-            - **Randlos passt genau**: das ganze Foto samt Rahmen und Text auf der Karte (USB und WLAN).
-            - **Behoben**: Kamera- und Druckerauswahl im Admin-Menü springen nicht mehr zurück.
-            - **Neue Lizenz PolyForm Shield 1.0.0**: Event-Einsatz bleibt kostenlos und auch gewerblich erlaubt, den Code darf man jetzt ändern und weitergeben.
+            - **macOS**: `Lumio.app` für Apple-Chip-Macs – entpacken, starten, fertig. ffmpeg und gphoto2 sind eingebaut: FaceTime-Kamera, USB-Webcams, iPhone als Kamera und Spiegelreflex-/Systemkameras per USB.
+            - **iPad**: Tablet-Kamera, USB-C-Webcams (ab iPadOS 17) und Selphy-Druck per WLAN, Fotos in der Dateien-App.
+            - **Behoben**: Eventnamen mit Sonderzeichen (`:` `?` …) ergeben auf Linux keine Ordner mehr, die sich nicht auf USB-Sticks kopieren lassen.
+            - **Technik**: Oberfläche auf Avalonia 12 aktualisiert.
 
             ### Downloads & Plattformen
-            - **`Lumio-android.apk`**: Für Android-Tablets & -Handys (Sideloading – Anleitung im README, Play-Store-Release ist geplant)
+            - **`Lumio-macOS-arm64.zip`**: Für Macs mit Apple-Chip (M1 und neuer) – beim ersten Start Rechtsklick › „Öffnen“
+            - **`Lumio-macOS-x64.zip`**: Für Intel-Macs (zusätzlich `brew install ffmpeg gphoto2`)
+            - **`Lumio-iPad.ipa`**: Für das iPad (iPadOS 16+) – unsigniert, Installation mit Sideloadly oder AltStore
+            - **`Lumio-android.apk`**: Für Android-Tablets & -Handys (Sideloading – Anleitung im README)
             - **`Lumio-android.aab`**: App Bundle für den Upload in die Google Play Console
             - **`Lumio-win-x64.zip`**: Für normale 64-Bit Windows PCs & Laptops
             - **`Lumio-win-arm64.zip`**: Für Microsoft Surface Pro / Laptop mit ARM-Prozessor
@@ -142,6 +231,9 @@ jobs:
             ./dist/Lumio-win-arm64.zip
             ./dist/Lumio-linux-x64.zip
             ./dist/Lumio-linux-arm64.zip
+            ./dist/Lumio-macOS-arm64.zip
+            ./dist/Lumio-macOS-x64.zip
+            ./dist/Lumio-iPad.ipa
           draft: false
           prerelease: false
           generate_release_notes: false
@@ -160,14 +252,20 @@ jobs:
             - **Lumio-linux-x64.zip**: Für x86_64 Linux PCs (CachyOS, Arch Linux, Ubuntu, Debian, Fedora etc.)
             - **Lumio-linux-arm64.zip**: Für Raspberry Pi (Pi 4 / Pi 5 mit 64-Bit Raspberry Pi OS)
             - **Lumio-android.apk**: Für Android-Tablets & -Handys (Sideloading, Anleitung im README)
+            - **Lumio-macOS-arm64.zip**: Für Macs mit Apple-Chip (M1 und neuer), ffmpeg & gphoto2 eingebaut
+            - **Lumio-macOS-x64.zip**: Für Intel-Macs
+            - **Lumio-iPad.ipa**: Für das iPad (unsigniert, Installation mit Sideloadly/AltStore)
             
-            Einfach entpacken und starten (`Lumio.exe` auf Windows, `./run-lumio.sh` auf Linux) bzw. die APK auf dem Android-Gerät installieren.
+            Einfach entpacken und starten (`Lumio.exe` auf Windows, `./run-lumio.sh` auf Linux, `Lumio.app` auf dem Mac) bzw. die APK/IPA auf dem Tablet installieren.
           files: |
             ./dist/Lumio-android.apk
             ./dist/Lumio-win-x64.zip
             ./dist/Lumio-win-arm64.zip
             ./dist/Lumio-linux-x64.zip
             ./dist/Lumio-linux-arm64.zip
+            ./dist/Lumio-macOS-arm64.zip
+            ./dist/Lumio-macOS-x64.zip
+            ./dist/Lumio-iPad.ipa
           draft: false
           prerelease: false
           # Rolling dev build: must never become GitHub's "latest release" (download links, update check)

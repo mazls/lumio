@@ -4,6 +4,29 @@ Alle nennenswerten Änderungen und Versionen von Lumio werden in diesem Dokument
 
 ---
 
+## [1.5.0] – 2026-11-28 – *Lumio für Mac & iPad* 🍎
+
+### 💻 macOS (neu)
+- **Lumio.app für Macs mit Apple-Chip** (M1 und neuer) – herunterladen, entpacken, starten. ffmpeg und gphoto2 sind in der App enthalten, es muss nichts nachinstalliert werden.
+- **Kameras**: eingebaute FaceTime-Kamera, USB-Webcams und iPhone als Kamera (Continuity) über AVFoundation; Spiegelreflex- und Systemkameras (Nikon, Canon, Sony, Fuji …) per USB über gphoto2. Lumio gibt die Kamera automatisch frei, wenn macOS sie für Fotos/Digitale Bilder belegt.
+- **Drucken** über die macOS-Druckerliste (CUPS) oder direkt per WLAN (IPP), **Videobotschaften mit Ton** vom Mac-Mikrofon, **USB-Sticks** unter `/Volumes` werden erkannt.
+- Für Intel-Macs gibt es eine eigene Version (`Lumio-macOS-x64.zip`); dort ffmpeg und gphoto2 bitte per Homebrew installieren.
+
+### 📱 iPad (neu)
+- **Lumio als iPad-App** (iPadOS 16 oder neuer): Front- und Rückkamera, ab iPadOS 17 auch USB-C-Webcams (z. B. Nikon Z 50 II im Streaming-Modus).
+- **Canon Selphy per WLAN** wird automatisch gefunden (AirPrint/IPP), Druck ohne Dialog vor den Gästen.
+- Fotos liegen in der Dateien-App unter „Auf meinem iPad › Lumio“; der Bildschirm bleibt während des Events an.
+- Die IPA im Release ist unsigniert – Installation z. B. mit Sideloadly oder AltStore (Anleitung im README).
+
+### 🛠️ Behoben
+- Eventnamen mit `:` `?` `<` `>` usw. ergaben auf Linux/Raspberry Pi Ordnernamen, die sich nicht auf FAT/exFAT-USB-Sticks kopieren ließen.
+- Windows: digiCamControl wird nicht mehr von Lumio gestartet oder umkonfiguriert; ein selbst gestartetes digiCamControl wird weiterhin erkannt.
+
+### 🔧 Technik
+- Oberfläche auf **Avalonia 12** aktualisiert (nötig für den Szenen-Lebenszyklus von iPadOS 27).
+
+---
+
 ## [1.4.0] – 2026-10-19 – *Drucken per USB & neue Lizenz* 🖨️
 
 ### 🖨️ Drucken
