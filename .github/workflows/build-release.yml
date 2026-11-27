@@ -123,12 +123,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # The .NET iOS workload needs the newest Xcode of the runner image
+      # Newest stable Xcode of the runner image (the newest installed one can be a beta without the iOS tools)
       - name: Select Xcode
-        run: |
-          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
-          sudo xcode-select -s "$XCODE/Contents/Developer"
-          xcodebuild -version
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
       - name: Install .NET iOS Workload
         run: dotnet workload install ios
