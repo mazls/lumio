@@ -27,18 +27,9 @@ namespace Lumio.App.Android;
 // Plugging in a supported camera opens Lumio; with "always open" ticked, Android grants USB access without asking again
 [IntentFilter([UsbManager.ActionUsbDeviceAttached])]
 [MetaData(UsbManager.ActionUsbDeviceAttached, Resource = "@xml/device_filter")]
-public class MainActivity : AvaloniaMainActivity<Lumio.App.Avalonia.App>
+// The Avalonia app itself is set up in LumioApplication (Avalonia 12)
+public class MainActivity : AvaloniaMainActivity
 {
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
-    {
-        return base.CustomizeAppBuilder(builder)
-            .WithInterFont()
-            // EGL rendering deadlocks the UI thread inside a synchronous compositor render on some GPUs
-            // (e.g. Pixel 10 / PowerVR): dispatcher posts and timers never run, so the UI stops responding.
-            // Vulkan only renders a black screen there, so use software rendering.
-            .With(new AndroidPlatformOptions { RenderingMode = [AndroidRenderingMode.Software] });
-    }
-
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         // Detach MainView if it was previously attached to avoid InvalidOperationException on activity recreation
@@ -113,9 +104,7 @@ public class MainActivity : AvaloniaMainActivity<Lumio.App.Avalonia.App>
         VideoRecorder.CustomAudioCapture = wavPath => AndroidAudioCapture.Start(this, wavPath);
         VideoRecorder.CustomMp4Encoder = AndroidMp4Encoder.EncodeAsync;
 
-        // Photos go to the shared "Pictures/Lumio" folder (visible in Google Photos / Files, deletable there)
-        // instead of the app's private storage
-        AndroidPhotoStorage.Configure(this);
+        // (The shared photo folder is configured in LumioApplication, before the settings are loaded)
         Lumio.App.Avalonia.GalleryMediaPlayer.PlatformVideoViewFactory = path => AndroidVideoView.Create(this, path);
 
         base.OnCreate(savedInstanceState);

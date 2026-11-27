@@ -167,7 +167,8 @@ jobs:
           else
             echo "::warning::No iOS signing certificate configured (IOS_CERTIFICATE_P12_BASE64) - the IPA is unsigned (install with Sideloadly/AltStore)."
           fi
-          dotnet publish src/Lumio.App.iOS/Lumio.App.iOS.csproj -c Release -r ios-arm64 -p:BuildIpa=true -o dist/ipad -nologo "${SIGNING[@]}"
+          # The runner's Xcode is often a minor version ahead of the one the iOS workload was released with
+          dotnet publish src/Lumio.App.iOS/Lumio.App.iOS.csproj -c Release -r ios-arm64 -p:BuildIpa=true -p:ValidateXcodeVersion=false -o dist/ipad -nologo "${SIGNING[@]}"
           cp dist/ipad/Lumio.ipa out/Lumio-iPad.ipa
 
       - name: Upload Artifacts (Action Run)
