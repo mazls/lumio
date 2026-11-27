@@ -129,7 +129,7 @@ Was in 1.2.x dazugekommen ist (Touch-Admin-Menü mit Tabs, Bildschirmtastatur, U
    - **Linux PC (linux-x64)**: Arch Linux, CachyOS, Ubuntu, Debian, Fedora etc.
    - **Raspberry Pi (linux-arm64)**: Raspberry Pi 4 & Raspberry Pi 5 (64-Bit Raspberry Pi OS / Debian)
    - **Android (Tablets & Smartphones)**: Kiosk-App mit Vollbild-Modus, dauerhaft eingeschaltetem Bildschirm und Touch-Bedienung (siehe [Android-App](#android-app-))
-   - **macOS (Apple-Chip & Intel)**: `Lumio.app` – auf Apple-Chip-Macs mit eingebautem ffmpeg und gphoto2, nichts nachzuinstallieren
+   - **macOS (Apple-Chip)**: `Lumio.app` mit eingebautem ffmpeg und gphoto2, nichts nachzuinstallieren
    - **iPad (iPadOS 16+)**: Kiosk-App mit Tablet-Kamera, USB-C-Webcams (ab iPadOS 17) und Selphy-Druck per WLAN
 2. **Kameras**:
    - **DSLR & Spiegellose Kameras**: Nikon, Canon, Sony, Fujifilm, Panasonic Lumix, Olympus
@@ -157,7 +157,6 @@ Einfach unter **[Releases](https://github.com/mazls/lumio/releases)** die passen
 - **`Lumio-linux-arm64.zip`** für **Raspberry Pi 4 / 5** (64-Bit OS)
 - **`Lumio-android.apk`** für **Android-Tablets & -Handys** (Installation siehe [Android-App](#android-app-))
 - **`Lumio-macOS-arm64.zip`** für **Macs mit Apple-Chip** (M1 und neuer) – entpacken, `Lumio.app` per Rechtsklick › „Öffnen“ starten (nur beim ersten Mal nötig)
-- **`Lumio-macOS-x64.zip`** für **Intel-Macs** (zusätzlich `brew install ffmpeg gphoto2`)
 - **`Lumio-iPad.ipa`** für das **iPad** (unsigniert – mit [Sideloadly](https://sideloadly.io) oder AltStore und der eigenen Apple-ID installieren)
 
 Es muss keine .NET Runtime vorinstalliert sein, da alle Releases komplett eigenständig gebündelt (self-contained) sind.
@@ -229,12 +228,12 @@ Praktisch, wenn du Lumio auf mehreren Geräten installierst oder selbst baust.
 ## Mac & iPad 🍎
 
 ### Mac
-1. **`Lumio-macOS-arm64.zip`** (Apple-Chip, M1 und neuer) bzw. **`Lumio-macOS-x64.zip`** (Intel) unter [Releases](https://github.com/mazls/lumio/releases) laden und entpacken.
+1. **`Lumio-macOS-arm64.zip`** (Apple-Chip, M1 und neuer) unter [Releases](https://github.com/mazls/lumio/releases) laden und entpacken.
 2. `Lumio.app` in den Ordner *Programme* ziehen.
 3. **Beim ersten Start**: Rechtsklick auf `Lumio.app` › **„Öffnen“** › „Öffnen“ bestätigen (die App ist nicht von Apple notarisiert). Kommt nur die Meldung „kann nicht geöffnet werden“: *Systemeinstellungen › Datenschutz & Sicherheit* › ganz unten **„Dennoch öffnen“**.
 4. Kamera- und Mikrofon-Zugriff erlauben – fertig.
 
-Auf Apple-Chip-Macs ist alles enthalten. Auf **Intel-Macs** zusätzlich einmal [Homebrew](https://brew.sh) installieren und `brew install ffmpeg gphoto2` ausführen.
+Alles ist enthalten, es muss nichts nachinstalliert werden. Intel-Macs werden nicht unterstützt.
 
 ### iPad (Sideloading)
 Lumio ist (noch) nicht im App Store. Die **`Lumio-iPad.ipa`** aus den [Releases](https://github.com/mazls/lumio/releases) ist unsigniert und wird beim Installieren mit **deiner eigenen Apple-ID** signiert. Dafür brauchst du einmalig einen Windows-PC oder Mac und ein USB-Kabel.
@@ -297,7 +296,6 @@ powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 Auf dem Mac (mit Xcode und .NET 10):
 ```bash
 ./build-macos.sh              # dist/macos/Lumio.app (Apple-Chip, ffmpeg & gphoto2 eingebettet)
-./build-macos.sh osx-x64      # Intel-Version
 ./build-ipad.sh --sim         # iPad-App im Simulator starten
 ./build-ipad.sh               # aufs angeschlossene iPad installieren
 ```

@@ -136,14 +136,12 @@ jobs:
       - name: Run Unit Tests
         run: dotnet test tests/Lumio.Tests/Lumio.Tests.csproj -c Release
 
-      # Apple silicon: ffmpeg + gphoto2 from Homebrew are embedded in Lumio.app. Intel: built on this ARM runner,
-      # so without embedded tools (users install them with Homebrew)
-      - name: Build macOS App (Apple silicon & Intel)
+      # Apple silicon only; ffmpeg + gphoto2 from Homebrew are embedded in Lumio.app
+      - name: Build macOS App
         run: |
-          ./build-macos.sh osx-arm64
-          ./build-macos.sh osx-x64
+          ./build-macos.sh
           mkdir -p out
-          cp dist/macos/Lumio-macOS-arm64.zip dist/macos/Lumio-macOS-x64.zip out/
+          cp dist/macos/Lumio-macOS-arm64.zip out/
 
       - name: Build iPad App
         env:
@@ -212,7 +210,6 @@ jobs:
 
             ### Downloads & Plattformen
             - **`Lumio-macOS-arm64.zip`**: Für Macs mit Apple-Chip (M1 und neuer) – beim ersten Start Rechtsklick › „Öffnen“
-            - **`Lumio-macOS-x64.zip`**: Für Intel-Macs (zusätzlich `brew install ffmpeg gphoto2`)
             - **`Lumio-iPad.ipa`**: Für das iPad (iPadOS 16+) – unsigniert, Installation mit Sideloadly oder AltStore
             - **`Lumio-android.apk`**: Für Android-Tablets & -Handys (Sideloading – Anleitung im README)
             - **`Lumio-android.aab`**: App Bundle für den Upload in die Google Play Console
@@ -232,7 +229,6 @@ jobs:
             ./dist/Lumio-linux-x64.zip
             ./dist/Lumio-linux-arm64.zip
             ./dist/Lumio-macOS-arm64.zip
-            ./dist/Lumio-macOS-x64.zip
             ./dist/Lumio-iPad.ipa
           draft: false
           prerelease: false
@@ -253,7 +249,6 @@ jobs:
             - **Lumio-linux-arm64.zip**: Für Raspberry Pi (Pi 4 / Pi 5 mit 64-Bit Raspberry Pi OS)
             - **Lumio-android.apk**: Für Android-Tablets & -Handys (Sideloading, Anleitung im README)
             - **Lumio-macOS-arm64.zip**: Für Macs mit Apple-Chip (M1 und neuer), ffmpeg & gphoto2 eingebaut
-            - **Lumio-macOS-x64.zip**: Für Intel-Macs
             - **Lumio-iPad.ipa**: Für das iPad (unsigniert, Installation mit Sideloadly/AltStore)
             
             Einfach entpacken und starten (`Lumio.exe` auf Windows, `./run-lumio.sh` auf Linux, `Lumio.app` auf dem Mac) bzw. die APK/IPA auf dem Tablet installieren.
@@ -264,7 +259,6 @@ jobs:
             ./dist/Lumio-linux-x64.zip
             ./dist/Lumio-linux-arm64.zip
             ./dist/Lumio-macOS-arm64.zip
-            ./dist/Lumio-macOS-x64.zip
             ./dist/Lumio-iPad.ipa
           draft: false
           prerelease: false

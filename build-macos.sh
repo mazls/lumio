@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds Lumio.app for macOS (Apple silicon by default; pass "osx-x64" for Intel Macs).
+# Builds Lumio.app for Macs with Apple silicon (Intel Macs are not supported).
 # Output: dist/macos/Lumio.app and dist/macos/Lumio-macOS-<version>-<arch>.zip
 set -euo pipefail
 
-RID="${1:-osx-arm64}"
+RID="osx-arm64"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
@@ -30,10 +30,11 @@ cp -R "$PUBLISH/." "$APP/Contents/MacOS/"
 # ffmpeg (webcam, video sound, MP4) and gphoto2 (DSLR) ship inside the app, so the user only has to start it.
 # Taken from this build Mac's Homebrew; dylibbundler copies their libraries next to them.
 TOOLS="$APP/Contents/Resources/tools"
-HOST_ARCH="$(uname -m | sed 's/x86_64/x64/')"
-if [ "${RID#osx-}" != "$HOST_ARCH" ]; then
-    echo "Hinweis: $RID wird auf $HOST_ARCH gebaut - ffmpeg/gphoto2 werden nicht eingebettet (brew install ffmpeg gphoto2)."
-elif command -v brew >/dev/null 2>&1; then
+if [ "$(uname -m)" != "arm64" ]; then
+    echo "Lumio fuer macOS wird auf einem Mac mit Apple-Chip gebaut (ffmpeg/gphoto2 kommen aus dessen Homebrew)." >&2
+    exit 1
+fi
+if command -v brew >/dev/null 2>&1; then
     for formula in ffmpeg gphoto2 dylibbundler; do
         brew list "$formula" >/dev/null 2>&1 || brew install "$formula"
     done
