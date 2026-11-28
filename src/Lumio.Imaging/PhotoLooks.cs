@@ -19,14 +19,15 @@ public enum PhotoLook
 /// </summary>
 public static class PhotoLooks
 {
-    public static IReadOnlyList<(PhotoLook Look, string Name)> All { get; } =
+    /// <summary>All looks with their name in the current UI language.</summary>
+    public static IReadOnlyList<(PhotoLook Look, string Name)> All =>
     [
-        (PhotoLook.Original, "Original"),
-        (PhotoLook.Sonnig, "Sonnig"),
-        (PhotoLook.Strahlend, "Strahlend"),
-        (PhotoLook.Glam, "Glam S/W"),
-        (PhotoLook.Vintage, "Vintage"),
-        (PhotoLook.Kino, "Kino"),
+        (PhotoLook.Original, Lumio.Core.Localization.L.T("Look.Original")),
+        (PhotoLook.Sonnig, Lumio.Core.Localization.L.T("Look.Sunny")),
+        (PhotoLook.Strahlend, Lumio.Core.Localization.L.T("Look.Bright")),
+        (PhotoLook.Glam, Lumio.Core.Localization.L.T("Look.Glam")),
+        (PhotoLook.Vintage, Lumio.Core.Localization.L.T("Look.Vintage")),
+        (PhotoLook.Kino, Lumio.Core.Localization.L.T("Look.Cinema")),
     ];
 
     /// <summary>Applies a look to a JPEG; <see cref="PhotoLook.Original"/> returns the input unchanged.</summary>
@@ -35,14 +36,14 @@ public static class PhotoLooks
         if (look == PhotoLook.Original)
             return jpeg;
 
-        using var source = SKBitmap.Decode(jpeg) ?? throw new ArgumentException("Bild konnte nicht gelesen werden.", nameof(jpeg));
+        using var source = SKBitmap.Decode(jpeg) ?? throw new ArgumentException(Lumio.Core.Localization.L.T("Error.ImageUnreadable"), nameof(jpeg));
         return Render(source, look, jpegQuality);
     }
 
     /// <summary>Small preview of a look for the selection buttons.</summary>
     public static byte[] Preview(byte[] jpeg, PhotoLook look, int width)
     {
-        using var source = SKBitmap.Decode(jpeg) ?? throw new ArgumentException("Bild konnte nicht gelesen werden.", nameof(jpeg));
+        using var source = SKBitmap.Decode(jpeg) ?? throw new ArgumentException(Lumio.Core.Localization.L.T("Error.ImageUnreadable"), nameof(jpeg));
         var height = Math.Max(1, source.Height * width / Math.Max(1, source.Width));
         using var small = source.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
         return Render(small ?? source, look, 85);

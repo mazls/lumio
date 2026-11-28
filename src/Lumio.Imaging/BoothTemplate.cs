@@ -28,7 +28,7 @@ public sealed class TemplateText
 public sealed class BoothTemplate
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
-    public string Name { get; set; } = "Neues Template";
+    public string Name { get; set; } = Lumio.Core.Localization.L.T("Template.NewName");
 
     /// <summary>Width in pixels for 300 DPI print output (e.g. 1800 for 15cm, 1200 for 10cm)</summary>
     public int Width { get; set; } = 1800;

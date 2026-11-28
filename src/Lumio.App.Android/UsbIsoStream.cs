@@ -132,7 +132,7 @@ internal sealed class UsbIsoStream : IDisposable
         }
 
         if (ioctl(_fd, IoctlSubmitUrb, urb) < 0)
-            throw new InvalidOperationException($"USB-Übertragung konnte nicht gestartet werden (errno {Marshal.GetLastPInvokeError()}).");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.F("Usb.TransferStartFailed", Marshal.GetLastPInvokeError()));
         _inFlight[index] = true;
     }
 

@@ -8,7 +8,7 @@ internal static class JpegEncoder
     public static byte[] EncodeBgra(LiveViewFrame frame, int quality = 98)
     {
         if (frame.Format != FrameFormat.Bgra32)
-            throw new ArgumentException("Frame must be BGRA32.", nameof(frame));
+            throw new ArgumentException(Lumio.Core.Localization.L.T("Error.FrameNotBgra"), nameof(frame));
 
         // Opaque: many webcams deliver alpha = 0, which must be ignored.
         var info = new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
@@ -25,7 +25,7 @@ internal static class JpegEncoder
     public static LiveViewFrame DecodeJpegToBgra(byte[] jpegBytes)
     {
         using var codec = SKCodec.Create(new MemoryStream(jpegBytes))
-                          ?? throw new InvalidOperationException("Could not decode JPEG live view frame.");
+                          ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Error.LiveFrameUnreadable"));
         var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var bitmap = new SKBitmap(info);
         codec.GetPixels(bitmap.Info, bitmap.GetPixels());

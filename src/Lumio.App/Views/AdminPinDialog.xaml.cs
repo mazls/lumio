@@ -60,7 +60,7 @@ public partial class AdminPinDialog : Window
         }
         else
         {
-            ErrorMessageText.Text = "Falscher Code! Bitte erneut versuchen.";
+            ErrorMessageText.Text = Lumio.Core.Localization.L.T("Pin.WrongCode");
             ErrorMessageText.Visibility = Visibility.Visible;
             _enteredPin = string.Empty;
             UpdateDisplay();

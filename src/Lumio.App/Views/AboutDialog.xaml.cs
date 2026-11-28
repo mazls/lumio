@@ -13,7 +13,7 @@ public partial class AboutDialog : Window
     public AboutDialog()
     {
         InitializeComponent();
-        VersionText.Text = $"Version {Lumio.Core.Updates.UpdateChecker.CurrentVersion.ToString(3)} • Windows Edition";
+        VersionText.Text = Lumio.Core.Localization.L.F("About.VersionLine", Lumio.Core.Updates.UpdateChecker.CurrentVersion.ToString(3), Lumio.Core.Localization.L.T("About.EditionWindows"));
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e)
@@ -47,7 +47,7 @@ public partial class AboutDialog : Window
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Konnte Browser nicht öffnen: {ex.Message}\nURL: {url}",
+                Lumio.Core.Localization.L.F("About.BrowserFailed", ex.Message, url),
                 "Lumio Info",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

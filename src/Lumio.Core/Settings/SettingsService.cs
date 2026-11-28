@@ -9,6 +9,7 @@ public sealed class SettingsService
     {
         _store = store;
         Current = store.Load();
+        Lumio.Core.Localization.Localizer.Instance.Apply(Current.Language);
     }
 
     public BoothSettings Current { get; private set; }
@@ -26,7 +27,10 @@ public sealed class SettingsService
         ArgumentNullException.ThrowIfNull(settings);
         var copy = settings.Clone();
         _store.Save(copy);
+        var languageChanged = !string.Equals(Current.Language, copy.Language, StringComparison.OrdinalIgnoreCase);
         Current = copy;
+        if (languageChanged)
+            Lumio.Core.Localization.Localizer.Instance.Apply(copy.Language);
         if (notify)
             Changed?.Invoke(this, copy);
     }

@@ -50,7 +50,7 @@ public static class UsbDriveDetector
                         root,
                         freeGb,
                         totalGb,
-                        $"💾 {label} ({freeGb:F1} GB frei von {totalGb:F1} GB)"));
+                        Lumio.Core.Localization.L.F("Usb.DriveText", label, freeGb, totalGb)));
                 }
             }
         }
@@ -107,7 +107,7 @@ public static class UsbDriveDetector
                             dir,
                             freeGb,
                             totalGb,
-                            $"💾 USB: {dirInfo.Name} ({freeGb:F1} GB frei)"));
+                            Lumio.Core.Localization.L.F("Usb.MountText", dirInfo.Name, freeGb)));
                     }
                     catch { }
                 }

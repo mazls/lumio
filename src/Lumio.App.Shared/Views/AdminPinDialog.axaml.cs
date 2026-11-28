@@ -66,7 +66,7 @@ public partial class AdminPinDialog : UserControl
         }
         else
         {
-            ErrorMessageText.Text = "Falsche PIN. Bitte erneut versuchen.";
+            ErrorMessageText.Text = Lumio.Core.Localization.L.T("Pin.Wrong");
             _enteredPin.Clear();
             UpdateDisplay();
         }

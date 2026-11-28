@@ -1,4 +1,5 @@
 using System.Globalization;
+using Lumio.Core.Localization;
 
 namespace Lumio.Core.Camera;
 
@@ -15,59 +16,69 @@ public static class DslrOptions
 {
     public const string Auto = "Auto";
 
-    public static IReadOnlyList<DslrOption> Iso { get; } =
+    public static IReadOnlyList<DslrOption> Iso =>
     [
-        new(Auto, "Auto"),
+        new(Auto, L.T("Dslr.Auto")),
         new("100", "ISO 100"),
         new("200", "ISO 200"),
-        new("400", "ISO 400 (Blitz-Empfehlung)"),
+        new("400", L.T("Dslr.Iso400Flash")),
         new("800", "ISO 800"),
         new("1600", "ISO 1600"),
         new("3200", "ISO 3200"),
         new("6400", "ISO 6400"),
     ];
 
-    public static IReadOnlyList<DslrOption> ShutterSpeeds { get; } =
+    public static IReadOnlyList<DslrOption> ShutterSpeeds =>
     [
-        new(Auto, "Auto"),
+        new(Auto, L.T("Dslr.Auto")),
         new("1/30", "1/30 s"),
         new("1/60", "1/60 s"),
         new("1/100", "1/100 s"),
-        new("1/125", "1/125 s (Blitz-Standard)"),
+        new("1/125", L.T("Dslr.Shutter125Flash")),
         new("1/160", "1/160 s"),
         new("1/200", "1/200 s"),
         new("1/250", "1/250 s"),
     ];
 
-    public static IReadOnlyList<DslrOption> Apertures { get; } =
+    public static IReadOnlyList<DslrOption> Apertures =>
     [
-        new(Auto, "Auto"),
+        new(Auto, L.T("Dslr.Auto")),
         new("2.8", "f/2.8"),
         new("3.5", "f/3.5"),
         new("4", "f/4"),
-        new("5.6", "f/5.6 (Empfohlen)"),
+        new("5.6", L.T("Dslr.F56Recommended")),
         new("8", "f/8"),
         new("11", "f/11"),
     ];
 
-    public static IReadOnlyList<DslrOption> WhiteBalances { get; } =
+    public static IReadOnlyList<DslrOption> WhiteBalances =>
     [
-        new(Auto, "Auto"),
-        new("Daylight", "Tageslicht (5400K)"),
-        new("Flash", "Blitz (5600K)"),
-        new("Tungsten", "Kunstlicht (3200K)"),
-        new("Fluorescent", "Leuchtstoff (4000K)"),
-        new("Cloudy", "Bewölkt (6500K)"),
-        new("Shade", "Schatten (7500K)"),
+        new(Auto, L.T("Dslr.Auto")),
+        new("Daylight", L.T("Dslr.WbDaylight")),
+        new("Flash", L.T("Dslr.WbFlash")),
+        new("Tungsten", L.T("Dslr.WbTungsten")),
+        new("Fluorescent", L.T("Dslr.WbFluorescent")),
+        new("Cloudy", L.T("Dslr.WbCloudy")),
+        new("Shade", L.T("Dslr.WbShade")),
     ];
 
-    public static IReadOnlyList<DslrOption> ExposureCompensations { get; } =
+    public static IReadOnlyList<DslrOption> ExposureCompensations =>
     [
-        new("-2", "-2 EV (viel dunkler)"),
-        new("-1", "-1 EV (dunkler)"),
-        new("0", "0 EV (Standard)"),
-        new("+1", "+1 EV (heller)"),
-        new("+2", "+2 EV (viel heller)"),
+        new("-2", L.T("Dslr.EvMinus2")),
+        new("-1", L.T("Dslr.EvMinus1")),
+        new("0", L.T("Dslr.Ev0")),
+        new("+1", L.T("Dslr.EvPlus1")),
+        new("+2", L.T("Dslr.EvPlus2")),
+    ];
+
+    private static readonly (string Id, string Label)[] LegacyGermanWhiteBalanceLabels =
+    [
+        ("Daylight", "Tageslicht (5400K)"),
+        ("Flash", "Blitz (5600K)"),
+        ("Tungsten", "Kunstlicht (3200K)"),
+        ("Fluorescent", "Leuchtstoff (4000K)"),
+        ("Cloudy", "Bewölkt (6500K)"),
+        ("Shade", "Schatten (7500K)"),
     ];
 
     /// <summary>Synonyms vendors use for the neutral white balance ids (lower case).</summary>
@@ -117,10 +128,12 @@ public static class DslrOptions
         if (IsAuto(s))
             return Auto;
 
-        // Old settings stored the German label, e.g. "Tageslicht (5400K)".
-        var byLabel = WhiteBalances.FirstOrDefault(o => o.Label.StartsWith(s, StringComparison.OrdinalIgnoreCase));
-        if (byLabel is not null)
-            return byLabel.Value;
+        // Old settings stored the German label, e.g. "Tageslicht (5400K)"; labels in the current language work too
+        foreach (var (id, label) in LegacyGermanWhiteBalanceLabels.Concat(WhiteBalances.Select(o => (o.Value, o.Label))))
+        {
+            if (label.StartsWith(s, StringComparison.OrdinalIgnoreCase))
+                return id;
+        }
 
         foreach (var (id, synonyms) in WhiteBalanceSynonyms)
         {

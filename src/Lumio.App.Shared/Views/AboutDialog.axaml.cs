@@ -1,4 +1,5 @@
 using System;
+using Lumio.Core.Localization;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -15,14 +16,18 @@ public partial class AboutDialog : UserControl
     public AboutDialog()
     {
         InitializeComponent();
-        var edition = OperatingSystem.IsAndroid() ? "Android Edition"
-            : OperatingSystem.IsIOS() ? "iPad Edition"
-            : OperatingSystem.IsMacOS() ? "macOS Edition"
-            : "Raspberry Pi / Linux Edition";
-        VersionText.Text = $"Version {Lumio.Core.Updates.UpdateChecker.CurrentVersion.ToString(3)} • {edition}";
-        if (OperatingSystem.IsAndroid())
+        var edition = OperatingSystem.IsAndroid() ? L.T("About.EditionAndroid")
+            : OperatingSystem.IsIOS() ? L.T("About.EditionIpad")
+            : OperatingSystem.IsMacOS() ? L.T("About.EditionMac")
+            : L.T("About.EditionLinux");
+        VersionText.Text = L.F("About.VersionLine", Lumio.Core.Updates.UpdateChecker.CurrentVersion.ToString(3), edition);
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
         {
-            DescriptionText.Text = "Fotobox-App für Tablets und Handys – mit Tablet-Kamera, USB-Webcams oder Nikon-Kameras per USB und Sofortdruck auf dem Canon Selphy per USB oder WLAN.";
+            DescriptionText.Text = L.T("About.DescriptionMobile");
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            DescriptionText.Text = L.T("About.DescriptionMac");
         }
         Loaded += (s, e) => Focus();
     }

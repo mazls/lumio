@@ -56,7 +56,7 @@ public sealed class AndroidCameraService : ICameraService
         _settings = settings;
     }
 
-    public string DisplayName { get; private set; } = "Android Tablet-Kamera";
+    public string DisplayName { get; private set; } = Lumio.Core.Localization.L.T("Android.TabletCamera");
 
     public CameraStatus Status
     {
@@ -85,7 +85,7 @@ public sealed class AndroidCameraService : ICameraService
         {
             _activity.RequestPermissions([global::Android.Manifest.Permission.Camera], 101);
             Status = CameraStatus.Error;
-            throw new CameraException("Kamera-Berechtigung auf dem Tablet erforderlich. Bitte in den Android-Einstellungen erlauben.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Android.CameraPermission"));
         }
 #pragma warning restore CA1416
 
@@ -95,7 +95,7 @@ public sealed class AndroidCameraService : ICameraService
         if (cameraManager is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Android Camera-Service nicht verfügbar.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Android.CameraServiceMissing"));
         }
 
         var cameraId = SelectCameraId(cameraManager);
@@ -103,7 +103,7 @@ public sealed class AndroidCameraService : ICameraService
         {
             Status = CameraStatus.Error;
             global::Android.Util.Log.Error("LumioCamera", "SelectCameraId returned NULL! No compatible camera found.");
-            throw new CameraException("Keine kompatible Kamera auf dem Tablet gefunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Android.NoCompatibleCamera"));
         }
 
         global::Android.Util.Log.Info("LumioCamera", $"ConnectAsync: Attempting to open camera ID '{cameraId}' ({DisplayName})");
@@ -130,7 +130,7 @@ public sealed class AndroidCameraService : ICameraService
                 device?.Close();
                 _cameraDevice = null;
                 Status = CameraStatus.Error;
-                tcs.TrySetException(new CameraException($"Android Kamerafehler: {error}"));
+                tcs.TrySetException(new CameraException(Lumio.Core.Localization.L.F("Android.CameraError", error)));
             });
 
         try
@@ -141,7 +141,7 @@ public sealed class AndroidCameraService : ICameraService
             using var reg = linkedCts.Token.Register(() =>
             {
                 if (timeoutCts.IsCancellationRequested)
-                    tcs.TrySetException(new CameraException($"Zeitüberschreitung beim Öffnen der Kamera '{cameraId}'."));
+                    tcs.TrySetException(new CameraException(Lumio.Core.Localization.L.F("Android.OpenTimeout", cameraId)));
                 else
                     tcs.TrySetCanceled();
             });
@@ -151,7 +151,7 @@ public sealed class AndroidCameraService : ICameraService
         {
             global::Android.Util.Log.Error("LumioCamera", $"OpenCamera exception: {ex.Message}");
             Status = CameraStatus.Error;
-            throw new CameraException($"Fehler beim Öffnen der Tablet-Kamera: {ex.Message}", ex);
+            throw new CameraException(Lumio.Core.Localization.L.F("Android.OpenFailed", ex.Message), ex);
         }
     }
 
@@ -172,15 +172,15 @@ public sealed class AndroidCameraService : ICameraService
 #pragma warning disable CA1416
                 if (Build.VERSION.SdkInt >= BuildVersionCodes.M && facing == (int)LensFacing.External)
                 {
-                    results.Add(new CameraDeviceInfo($"camera:external:{id}", "🎥 Nikon Z 50 II / Externe USB-Kamera (UVC)"));
+                    results.Add(new CameraDeviceInfo($"camera:external:{id}", Lumio.Core.Localization.L.T("Android.ExternalUvcOption")));
                 }
                 else if (facing == (int)LensFacing.Front)
                 {
-                    results.Add(new CameraDeviceInfo($"camera:front:{id}", "📱 Tablet Frontkamera (Selfie)"));
+                    results.Add(new CameraDeviceInfo($"camera:front:{id}", Lumio.Core.Localization.L.T("Android.FrontOption")));
                 }
                 else if (facing == (int)LensFacing.Back)
                 {
-                    results.Add(new CameraDeviceInfo($"camera:back:{id}", "📱 Tablet Hauptkamera (Rückseite)"));
+                    results.Add(new CameraDeviceInfo($"camera:back:{id}", Lumio.Core.Localization.L.T("Android.BackOption")));
                 }
 #pragma warning restore CA1416
             }
@@ -214,9 +214,9 @@ public sealed class AndroidCameraService : ICameraService
                 var chars = manager.GetCameraCharacteristics(targetId);
                 var facing = (chars.Get(CameraCharacteristics.LensFacing) as Java.Lang.Integer)?.IntValue();
                 DisplayName = (Build.VERSION.SdkInt >= BuildVersionCodes.M && facing == (int)LensFacing.External)
-                    ? "Nikon Z 50 II / Externe Kamera (UVC)"
-                    : facing == (int)LensFacing.Front ? "Tablet Frontkamera (Selfie)"
-                    : facing == (int)LensFacing.Back ? "Tablet Hauptkamera" : "Externe Kamera";
+                    ? Lumio.Core.Localization.L.T("Android.ExternalUvcName")
+                    : facing == (int)LensFacing.Front ? Lumio.Core.Localization.L.T("Android.FrontName")
+                    : facing == (int)LensFacing.Back ? Lumio.Core.Localization.L.T("Android.BackName") : Lumio.Core.Localization.L.T("Android.ExternalName");
                 return targetId;
             }
         }
@@ -251,9 +251,9 @@ public sealed class AndroidCameraService : ICameraService
         var chosenChars = manager.GetCameraCharacteristics(chosenId);
         var chosenFacing = (chosenChars.Get(CameraCharacteristics.LensFacing) as Java.Lang.Integer)?.IntValue();
         DisplayName = (Build.VERSION.SdkInt >= BuildVersionCodes.M && chosenFacing == (int)LensFacing.External)
-            ? "Nikon Z 50 II / Externe Kamera (UVC)"
-            : chosenFacing == (int)LensFacing.Front ? "Tablet Frontkamera (Selfie)"
-            : chosenFacing == (int)LensFacing.Back ? "Tablet Hauptkamera" : "Externe Kamera";
+            ? Lumio.Core.Localization.L.T("Android.ExternalUvcName")
+            : chosenFacing == (int)LensFacing.Front ? Lumio.Core.Localization.L.T("Android.FrontName")
+            : chosenFacing == (int)LensFacing.Back ? Lumio.Core.Localization.L.T("Android.BackName") : Lumio.Core.Localization.L.T("Android.ExternalName");
         return chosenId;
     }
 
@@ -335,7 +335,7 @@ public sealed class AndroidCameraService : ICameraService
                 onConfigureFailed: session =>
                 {
                     global::Android.Util.Log.Error("LumioCamera", "SessionStateCallback: CameraCaptureSession configure FAILED!");
-                    tcs.TrySetException(new CameraException("Kamera-Vorschau-Session konnte nicht konfiguriert werden."));
+                    tcs.TrySetException(new CameraException(Lumio.Core.Localization.L.T("Android.PreviewConfigFailed")));
                 });
 
 #pragma warning disable CA1416
@@ -365,7 +365,7 @@ public sealed class AndroidCameraService : ICameraService
         var reg = combinedCts.Token.Register(() =>
         {
             if (timeoutCts.IsCancellationRequested)
-                tcs.TrySetException(new CameraException("Kamera-Vorschau-Timeout (HAL antwortet nicht)."));
+                tcs.TrySetException(new CameraException(Lumio.Core.Localization.L.T("Android.PreviewTimeout")));
             else
                 tcs.TrySetCanceled();
         });
@@ -408,7 +408,7 @@ public sealed class AndroidCameraService : ICameraService
             {
                 return new CapturedPhoto(_latestFrameBytes, DateTimeOffset.Now);
             }
-            throw new CameraException("Kamera ist nicht bereit für die Fotoaufnahme.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.NotReadyForPhoto"));
         }
 
         // Wait up to 1 second for a fresh live view frame
@@ -423,7 +423,7 @@ public sealed class AndroidCameraService : ICameraService
             return new CapturedPhoto(_latestFrameBytes, DateTimeOffset.Now);
         }
 
-        throw new TimeoutException("Foto-Auslösung: Kein Kamerabild verfügbar.");
+        throw new TimeoutException(Lumio.Core.Localization.L.T("Camera.NoFrameForPhoto"));
     }
 
     private void OnPreviewImage(Image image)

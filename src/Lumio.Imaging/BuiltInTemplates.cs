@@ -8,7 +8,7 @@ public static class BuiltInTemplates
         return new BoothTemplate
         {
             Id = "single-10x15",
-            Name = "10x15 Postkarte (1 Einzelfoto)",
+            Name = Lumio.Core.Localization.L.T("Template.Postcard"),
             Width = 1800,
             Height = 1200,
             BackgroundColorHex = "#12121E",
@@ -58,7 +58,7 @@ public static class BuiltInTemplates
         return new BoothTemplate
         {
             Id = "single-10x15-portrait",
-            Name = "10x15 Hochformat (1 Einzelfoto)",
+            Name = Lumio.Core.Localization.L.T("Template.Portrait"),
             Width = 1200,
             Height = 1800,
             BackgroundColorHex = "#12121E",
@@ -131,7 +131,7 @@ public static class BuiltInTemplates
         return new BoothTemplate
         {
             Id = "quad-10x15",
-            Name = "10x15 Collage (4er Raster)",
+            Name = Lumio.Core.Localization.L.T("Template.Collage"),
             Width = 1800,
             Height = 1200,
             BackgroundColorHex = "#0F0F1A",
@@ -167,7 +167,7 @@ public static class BuiltInTemplates
         return new BoothTemplate
         {
             Id = "double-strip-10x15",
-            Name = "Selphy Doppel-Fotostreifen (2x 3er Streifen)",
+            Name = Lumio.Core.Localization.L.T("Template.Strip"),
             Width = 1800,
             Height = 1200,
             BackgroundColorHex = "#FFFFFF",

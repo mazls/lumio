@@ -17,7 +17,7 @@ public partial class App : Application
         {
             var msg = args.ExceptionObject.ToString();
             File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log"), msg);
-            MessageBox.Show(msg, "Unbehandelter Fehler");
+            MessageBox.Show(msg, Lumio.Core.Localization.L.T("Error.Unhandled"));
         };
 
         try
@@ -38,7 +38,7 @@ public partial class App : Application
         {
             var msg = ex.ToString();
             File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "startup_error.log"), msg);
-            MessageBox.Show(msg, "Startfehler");
+            MessageBox.Show(msg, Lumio.Core.Localization.L.T("Error.Startup"));
         }
     }
 }

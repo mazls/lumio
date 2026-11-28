@@ -5,7 +5,7 @@ public static class PhotoBrandingHelper
     public static string FormatEventText(string eventName, string format)
     {
         var year = DateTime.Now.Year.ToString();
-        var date = DateTime.Now.ToString("dd.MM.yyyy");
+        var date = DateTime.Now.ToString(Lumio.Core.Localization.L.T("Format.Date"));
 
         return format switch
         {

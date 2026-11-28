@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Lumio.Camera;
 using Lumio.Core.Camera;
+using Lumio.Core.Localization;
 using Lumio.Core.Settings;
 using Lumio.Core.Storage;
 using Lumio.Core.Updates;
@@ -28,6 +29,12 @@ public sealed record PrinterOptionItem(string DisplayName, string Name)
 }
 
 public sealed record TemplateOptionItem(string DisplayName, string Id)
+{
+    public override string ToString() => DisplayName;
+}
+
+/// <summary>Entry of the language list; <see cref="Code"/> is stored ("auto" = system language).</summary>
+public sealed record LanguageOptionItem(string DisplayName, string Code, LanguageInfo? Language)
 {
     public override string ToString() => DisplayName;
 }
@@ -137,6 +144,7 @@ public partial class AdminDashboardDialog : UserControl
         GuestLooksCheckBox.IsChecked = current.GuestLooksEnabled;
         BeautyFilterComboBox.ItemsSource = BeautyFilterLevels;
         BeautyFilterComboBox.SelectedIndex = Math.Clamp(current.BeautyFilterStrength, 0, BeautyFilterLevels.Length - 1);
+        PopulateLanguageOptions(current.Language);
         AdminPinTextBox.Text = current.AdminPin;
         DeletePinTextBox.Text = current.DeletePin ?? string.Empty;
         OnScreenKeyboardCheckBox.IsChecked = current.OnScreenKeyboardEnabled;
@@ -158,12 +166,12 @@ public partial class AdminDashboardDialog : UserControl
                         : CameraBackend.Webcam;
                     options.Add(new(cam.Name, backend, cam.Id));
                 }
-                options.Add(new("📸 Integrierte Testkamera (Simulation)", CameraBackend.Simulated, null));
+                options.Add(new(L.T("Camera.TestCamera"), CameraBackend.Simulated, null));
             }
             else
             {
-                options.Add(new("📸 Integrierte Testkamera (Simulation)", CameraBackend.Simulated, null));
-                options.Add(new("📷 DSLR / Systemkamera (Nikon, Canon, Sony, Fuji via USB)", CameraBackend.Dslr, null));
+                options.Add(new(L.T("Camera.TestCamera"), CameraBackend.Simulated, null));
+                options.Add(new(L.T("Camera.DslrOption"), CameraBackend.Dslr, null));
 
                 var webcams = await WebcamCamera.FindDevicesAsync();
                 foreach (var cam in webcams)
@@ -177,7 +185,7 @@ public partial class AdminDashboardDialog : UserControl
             var previous = CameraSelectionComboBox.SelectedItem as CameraOptionItem;
             if (previous is not null && CameraSelectionComboBox.ItemsSource is IEnumerable<CameraOptionItem> shown && shown.SequenceEqual(options))
             {
-                CameraDetectionStatusText.Text = $"{options.Count} Kamera-Option(en) verfügbar";
+                CameraDetectionStatusText.Text = L.F("Admin.CameraOptionsCount", options.Count);
                 return;
             }
 
@@ -197,11 +205,11 @@ public partial class AdminDashboardDialog : UserControl
             matching ??= options.FirstOrDefault();
 
             CameraSelectionComboBox.SelectedItem = matching;
-            CameraDetectionStatusText.Text = $"{options.Count} Kamera-Option(en) verfügbar";
+            CameraDetectionStatusText.Text = L.F("Admin.CameraOptionsCount", options.Count);
         }
         catch (Exception ex)
         {
-            CameraDetectionStatusText.Text = $"Kamera-Erkennung: {ex.Message}";
+            CameraDetectionStatusText.Text = L.F("Admin.CameraDetectionError", ex.Message);
         }
     }
 
@@ -231,14 +239,14 @@ public partial class AdminDashboardDialog : UserControl
 
             foreach (var p in installed)
             {
-                var label = p.IsSelphy ? $"🖨️ {p.Name} (Canon Selphy)" : $"🖨️ {p.Name}";
-                if (p.IsDefault) label += " [Standard]";
+                var label = p.IsSelphy ? $"🖨️ {p.Name}{L.T("Printer.SelphySuffix")}" : $"🖨️ {p.Name}";
+                if (p.IsDefault) label += L.T("Printer.DefaultSuffix");
                 options.Add(new PrinterOptionItem(label, p.Name));
             }
 
             if (options.Count == 0)
             {
-                options.Add(new PrinterOptionItem("⚠️ Kein Drucker gefunden (CUPS)", string.Empty));
+                options.Add(new PrinterOptionItem(L.T("Printer.NoneFoundCups"), string.Empty));
             }
 
             // Refreshed every few seconds: keep an unsaved choice instead of jumping back to the saved printer
@@ -267,7 +275,7 @@ public partial class AdminDashboardDialog : UserControl
         try
         {
             var templates = _templateStore.GetAllTemplates();
-            var options = templates.Select(t => new TemplateOptionItem($"🎨 {t.Name} ({t.RequiredPhotosCount} Foto(s))", t.Id)).ToList();
+            var options = templates.Select(t => new TemplateOptionItem(L.F("Admin.TemplateOption", t.Name, t.RequiredPhotosCount), t.Id)).ToList();
 
             TemplateSelectionComboBox.ItemsSource = options;
 
@@ -287,20 +295,20 @@ public partial class AdminDashboardDialog : UserControl
     {
         var logoPositions = new List<LogoPositionOption>
         {
-            new("Unten rechts (Empfohlen)", "BottomRight"),
-            new("Unten links", "BottomLeft"),
-            new("Oben rechts", "TopRight"),
-            new("Oben links", "TopLeft"),
-            new("Deaktiviert (Kein Logo)", "None"),
+            new(L.T("Admin.LogoBottomRight"), "BottomRight"),
+            new(L.T("Admin.LogoBottomLeft"), "BottomLeft"),
+            new(L.T("Admin.LogoTopRight"), "TopRight"),
+            new(L.T("Admin.LogoTopLeft"), "TopLeft"),
+            new(L.T("Admin.LogoNone"), "None"),
         };
         LogoPositionComboBox.ItemsSource = logoPositions;
 
         var textFormats = new List<EventTextFormatOption>
         {
-            new("Event & Jahr (z.B. Mein Event – 2026)", "EventAndYear"),
-            new("Event & Datum (z.B. Mein Event • 17.10.2026)", "EventAndDate"),
-            new("Nur Event-Name (z.B. Mein Event)", "EventOnly"),
-            new("Kein Text auf Fotos", "None"),
+            new(L.T("Admin.TextEventYear"), "EventAndYear"),
+            new(L.T("Admin.TextEventDate"), "EventAndDate"),
+            new(L.T("Admin.TextEventOnly"), "EventOnly"),
+            new(L.T("Admin.TextNone"), "None"),
         };
         EventTextFormatComboBox.ItemsSource = textFormats;
 
@@ -403,6 +411,7 @@ public partial class AdminDashboardDialog : UserControl
         copy.AutoPrint = AutoPrintCheckBox.IsChecked ?? false;
         copy.BorderlessPrint = BorderlessPrintCheckBox.IsChecked ?? true;
         copy.MirrorLiveView = MirrorLiveViewCheckBox.IsChecked ?? false;
+        copy.Language = (LanguageComboBox.SelectedItem as LanguageOptionItem)?.Code ?? Localizer.Auto;
         copy.LiveViewOnlyDuringCapture = LiveViewPowerSavingCheckBox.IsChecked ?? true;
         copy.GuestLooksEnabled = GuestLooksCheckBox.IsChecked ?? true;
         copy.BeautyFilterStrength = Math.Max(0, BeautyFilterComboBox.SelectedIndex);
@@ -477,7 +486,7 @@ public partial class AdminDashboardDialog : UserControl
     {
         UpdateAvailablePanel.IsVisible = release is not null;
         if (release is not null)
-            UpdateAvailableText.Text = $"Neue Version {release.DisplayVersion} verfügbar";
+            UpdateAvailableText.Text = L.F("Admin.NewVersion", release.DisplayVersion);
     }
 
     private async void OnOpenReleaseClick(object? sender, RoutedEventArgs e)
@@ -493,20 +502,117 @@ public partial class AdminDashboardDialog : UserControl
 
     private bool _startNewEvent;
 
-    private static readonly string[] BeautyFilterLevels = ["Aus", "Leicht", "Mittel", "Stark"];
+    // ==================== LANGUAGE ====================
+    private void PopulateLanguageOptions(string? selectedCode)
+    {
+        var options = new List<LanguageOptionItem> { new(L.T("Admin.LanguageAuto"), Localizer.Auto, null) };
+        options.AddRange(Localizer.Instance.Languages.Select(language =>
+            new LanguageOptionItem(language.IsBuiltIn ? language.Name : language.Name + L.T("Admin.LanguageCustomSuffix"), language.Code, language)));
+        LanguageComboBox.ItemsSource = options;
+        LanguageComboBox.SelectedItem = options.FirstOrDefault(o => string.Equals(o.Code, selectedCode, StringComparison.OrdinalIgnoreCase))
+                                        ?? options[0];
+        LanguageComboBox.SelectionChanged -= OnLanguageSelectionChanged;
+        LanguageComboBox.SelectionChanged += OnLanguageSelectionChanged;
+        UpdateRemoveLanguageButton();
+        LanguageFolderText.Text = L.F("Admin.LanguageFolderHint", Localizer.Instance.CustomFolder);
+        // On iPad and Android the folder is not reachable by hand: import is the way there
+        LanguageFolderText.IsVisible = !OperatingSystem.IsIOS() && !OperatingSystem.IsAndroid();
+    }
+
+    private void OnLanguageSelectionChanged(object? sender, SelectionChangedEventArgs e) => UpdateRemoveLanguageButton();
+
+    private void UpdateRemoveLanguageButton() =>
+        RemoveLanguageButton.IsEnabled = LanguageComboBox.SelectedItem is LanguageOptionItem { Language.IsBuiltIn: false };
+
+    private void ShowLanguageStatus(string text)
+    {
+        LanguageStatusText.Text = text;
+        LanguageStatusText.IsVisible = true;
+    }
+
+    private async void OnImportLanguageClick(object? sender, RoutedEventArgs e)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null) return;
+
+        try
+        {
+            var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = L.T("Admin.LanguageImportTitle"),
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(L.T("Admin.LanguageFileType")) { Patterns = ["*.json"], AppleUniformTypeIdentifiers = ["public.json"], MimeTypes = ["application/json"] }],
+            });
+            if (files.Count == 0)
+                return;
+
+            await using var stream = await files[0].OpenReadAsync();
+            var language = Localizer.Instance.Import(stream);
+            PopulateLanguageOptions(language.Code);
+            ShowLanguageStatus(L.F("Admin.LanguageImported", language.Name));
+        }
+        catch (Exception ex)
+        {
+            ShowLanguageStatus(L.F("Admin.LanguageImportFailed", ex.Message));
+        }
+    }
+
+    private async void OnExportLanguageClick(object? sender, RoutedEventArgs e)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is null) return;
+
+        // A selected custom language is exported with its texts, so it can be completed later
+        var baseCode = LanguageComboBox.SelectedItem is LanguageOptionItem { Language: { IsBuiltIn: false } custom } ? custom.Code : null;
+        try
+        {
+            var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = L.T("Admin.LanguageExportTitle"),
+                SuggestedFileName = baseCode is null ? "lumio-translation.json" : $"lumio-{baseCode}.json",
+                DefaultExtension = "json",
+                FileTypeChoices = [new FilePickerFileType(L.T("Admin.LanguageFileType")) { Patterns = ["*.json"], AppleUniformTypeIdentifiers = ["public.json"], MimeTypes = ["application/json"] }],
+            });
+            if (file is null)
+                return;
+
+            await using (var stream = await file.OpenWriteAsync())
+            {
+                stream.SetLength(0);
+                Localizer.Instance.ExportTemplate(stream, baseCode);
+            }
+            ShowLanguageStatus(L.F("Admin.LanguageExported", file.Name));
+        }
+        catch (Exception ex)
+        {
+            ShowLanguageStatus(L.F("Admin.LanguageExportFailed", ex.Message));
+        }
+    }
+
+    private void OnRemoveLanguageClick(object? sender, RoutedEventArgs e)
+    {
+        if (LanguageComboBox.SelectedItem is not LanguageOptionItem { Language: { IsBuiltIn: false } language })
+            return;
+
+        Localizer.Instance.Remove(language);
+        PopulateLanguageOptions(Localizer.Auto);
+        ShowLanguageStatus(L.F("Admin.LanguageRemoved", language.Name));
+    }
+
+    private static string[] BeautyFilterLevels => [L.T("Beauty.Off"), L.T("Beauty.Light"), L.T("Beauty.Medium"), L.T("Beauty.Strong")];
 
     private void ShowEventFolderInfo()
     {
         EventFolderInfoText.Text = _settingsService.Current.EventStartDate is { } started
                                    && DateOnly.TryParse(started, System.Globalization.CultureInfo.InvariantCulture, out var date)
-            ? $"📂 {_storage.GetEventFolderName()} – läuft seit {date:dd.MM.yyyy}, auch über Mitternacht hinaus"
-            : $"📂 {_storage.GetEventFolderName()} – beginnt mit dem ersten Foto";
+            ? L.F("Admin.EventRunningSince", _storage.GetEventFolderName(), date.ToString(L.T("Format.Date")))
+            : L.F("Admin.EventStartsWithFirst", _storage.GetEventFolderName());
     }
 
     private void OnStartNewEventClick(object? sender, RoutedEventArgs e)
     {
         _startNewEvent = true;
-        EventFolderInfoText.Text = "✅ Nach dem Speichern beginnt mit dem nächsten Foto ein neuer Event-Ordner.";
+        EventFolderInfoText.Text = L.T("Admin.NewEventPending");
     }
 
     private void OnAboutClick(object? sender, RoutedEventArgs e)
@@ -555,14 +661,14 @@ public partial class AdminDashboardDialog : UserControl
 
             UsbDrivesComboBox.SelectedItem = matched;
             SelectUsbButton.IsEnabled = true;
-            UsbStatusText.Text = $"✅ {drives.Count} USB-Laufwerk(e) gefunden (Auto-Scan aktiv).";
+            UsbStatusText.Text = L.F("Admin.UsbFound", drives.Count);
         }
         else
         {
-            UsbDrivesComboBox.ItemsSource = new List<string> { "Kein USB-Laufwerk erkannt" };
+            UsbDrivesComboBox.ItemsSource = new List<string> { L.T("Admin.UsbNone") };
             UsbDrivesComboBox.SelectedIndex = 0;
             SelectUsbButton.IsEnabled = false;
-            UsbStatusText.Text = "💡 Schließe einen USB-Stick an, um Fotos & Videos direkt extern zu sichern (Auto-Scan aktiv).";
+            UsbStatusText.Text = L.T("Admin.UsbHint");
         }
     }
 
@@ -571,7 +677,7 @@ public partial class AdminDashboardDialog : UserControl
         if (UsbDrivesComboBox.SelectedItem is UsbDriveInfo drive)
         {
             OutputFolderTextBox.Text = drive.RootPath;
-            UsbStatusText.Text = $"✅ Speicherort auf USB-Laufwerk '{drive.Name}' gesetzt!";
+            UsbStatusText.Text = L.F("Admin.UsbSelected", drive.Name);
         }
     }
 
@@ -582,7 +688,7 @@ public partial class AdminDashboardDialog : UserControl
 
         var folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Speicherordner für Fotos & Videos wählen",
+            Title = L.T("Admin.PickFolderTitle"),
             AllowMultiple = false,
         });
 

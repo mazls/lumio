@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Lumio.App.Avalonia"
              x:Class="Lumio.App.Avalonia.Views.AdminDashboardDialog"
              Width="820"
              MaxHeight="860"
@@ -23,8 +24,8 @@
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,14">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Lumio Admin-Menü" FontSize="22" FontWeight="Bold" Foreground="White" />
-                    <TextBlock Text="Einstellungen anpassen, Hardware konfigurieren oder Kiosk verwalten" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock Text="{l:Tr Admin.Title}" FontSize="22" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="{l:Tr Admin.Subtitle}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
                 </StackPanel>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Top"
                         Width="36" Height="36" CornerRadius="18"
@@ -38,20 +39,20 @@
             <TabControl Grid.Row="1">
 
                 <!-- TAB 1: ALLGEMEIN -->
-                <TabItem Header="⚙️ Allgemein">
+                <TabItem Header="{l:Tr Admin.TabGeneral}">
                     <ScrollViewer Margin="0,10,-6,0" Padding="0,0,6,0">
                         <StackPanel Spacing="14">
 
                             <!-- Version & updates -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="VERSION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.Version}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                                     <TextBlock x:Name="CurrentVersionText" Text="Lumio" FontSize="14" Foreground="White" />
                                     <Border x:Name="UpdateAvailablePanel" IsVisible="False" Background="#2210B981" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1" CornerRadius="10" Padding="12,8">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <TextBlock x:Name="UpdateAvailableText" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
                                             <Button Grid.Column="1" Margin="10,0,0,0" CornerRadius="10" Padding="12,8" Click="OnOpenReleaseClick">
-                                                <TextBlock Text="Download" FontSize="14" FontWeight="SemiBold" />
+                                                <TextBlock Text="{l:Tr Admin.Download}" FontSize="14" FontWeight="SemiBold" />
                                             </Button>
                                         </Grid>
                                     </Border>
@@ -61,7 +62,7 @@
                             <!-- Quick Actions -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="SCHNELLAKTIONEN" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.QuickActions}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -72,13 +73,13 @@
                                         </Grid.ColumnDefinitions>
 
                                         <Button Grid.Column="0" CornerRadius="12" Padding="10" Click="OnOpenFolderClick">
-                                            <TextBlock Text="📁 Fotos" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{l:Tr Admin.OpenPhotos}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                         </Button>
                                         <Button Grid.Column="2" CornerRadius="12" Padding="10" Click="OnAboutClick">
-                                            <TextBlock Text="ℹ️ Info" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{l:Tr Admin.Info}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                         </Button>
                                         <Button Grid.Column="4" CornerRadius="12" Padding="10" Background="{StaticResource DangerBrush}" Foreground="White" Click="OnExitAppClick">
-                                            <TextBlock Text="🚪 Beenden" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{l:Tr Admin.Quit}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                         </Button>
                                     </Grid>
                                 </StackPanel>
@@ -87,22 +88,22 @@
                             <!-- Event & Storage -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="EVENT &amp; SPEICHERORT" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.EventStorage}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Event-Name" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.EventName}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <TextBox x:Name="EventNameTextBox" CornerRadius="10" FontSize="14" Padding="10,8" GotFocus="OnInputGotFocus" />
                                     </StackPanel>
 
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock x:Name="EventFolderInfoText" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                                         <Button Grid.Column="1" Margin="10,0,0,0" CornerRadius="10" Padding="12,8" Click="OnStartNewEventClick">
-                                            <TextBlock Text="Neues Event" FontSize="14" FontWeight="SemiBold" />
+                                            <TextBlock Text="{l:Tr Admin.NewEvent}" FontSize="14" FontWeight="SemiBold" />
                                         </Button>
                                     </Grid>
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Speicherordner für Fotos &amp; Videos" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.OutputFolder}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -110,12 +111,12 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBox x:Name="OutputFolderTextBox" Grid.Column="0" CornerRadius="10" FontSize="14" Padding="10,8" GotFocus="OnInputGotFocus" />
-                                            <Button Grid.Column="2" Content="📁 Durchsuchen..." CornerRadius="10" Padding="12,8" Click="OnBrowseOutputFolderClick" />
+                                            <Button Grid.Column="2" Content="{l:Tr Admin.Browse}" CornerRadius="10" Padding="12,8" Click="OnBrowseOutputFolderClick" />
                                         </Grid>
                                     </StackPanel>
 
                                     <StackPanel x:Name="UsbDrivesPanel" Spacing="4" Margin="0,4,0,0">
-                                        <TextBlock Text="Erkannte USB-Laufwerke / Wechseldatenträger:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.UsbDrives}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -123,31 +124,47 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <ComboBox x:Name="UsbDrivesComboBox" Grid.Column="0" HorizontalAlignment="Stretch" CornerRadius="10" />
-                                            <Button x:Name="SelectUsbButton" Grid.Column="2" Content="Als Speicherort wählen" CornerRadius="10" Padding="12,8" Click="OnSelectUsbDriveClick" />
+                                            <Button x:Name="SelectUsbButton" Grid.Column="2" Content="{l:Tr Admin.UseAsStorage}" CornerRadius="10" Padding="12,8" Click="OnSelectUsbDriveClick" />
                                         </Grid>
                                         <TextBlock x:Name="UsbStatusText" Text="" FontSize="11" Foreground="{StaticResource AccentOrangeBrush}" Margin="2,2,0,0" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
 
+                            <!-- Language -->
+                            <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{l:Tr Admin.LanguageSection}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
+                                    <WrapPanel>
+                                        <Button Content="{l:Tr Admin.LanguageImport}" CornerRadius="10" Padding="12,8" Margin="0,0,8,8" Click="OnImportLanguageClick" />
+                                        <Button Content="{l:Tr Admin.LanguageExport}" CornerRadius="10" Padding="12,8" Margin="0,0,8,8" Click="OnExportLanguageClick" />
+                                        <Button x:Name="RemoveLanguageButton" Content="{l:Tr Admin.LanguageRemove}" CornerRadius="10" Padding="12,8" Margin="0,0,8,8" Click="OnRemoveLanguageClick" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{l:Tr Admin.LanguageHint}" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock x:Name="LanguageFolderText" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock x:Name="LanguageStatusText" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource AccentOrangeBrush}" IsVisible="False" />
+                                </StackPanel>
+                            </Border>
+
                             <!-- Touch Keyboard & PIN -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="TOUCH-BEDIENUNG &amp; SICHERHEIT" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.TouchSecurity}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
                                     <CheckBox x:Name="OnScreenKeyboardCheckBox"
-                                              Content="Bildschirmtastatur für Touch-Bedienung aktivieren"
+                                              Content="{l:Tr Admin.EnableOsk}"
                                               IsCheckedChanged="OnKeyboardToggleChanged" />
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Admin-PIN ändern (4–8 Ziffern)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.ChangePin}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <TextBox x:Name="AdminPinTextBox" CornerRadius="10" FontSize="15" MaxLength="8" PasswordChar="•" Padding="10,8" GotFocus="OnInputGotFocus" />
                                     </StackPanel>
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Lösch-PIN für die Galerie (optional, 4–8 Ziffern)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
-                                        <TextBox x:Name="DeletePinTextBox" CornerRadius="10" FontSize="15" MaxLength="8" PasswordChar="•" Padding="10,8" Watermark="leer = Admin-PIN" GotFocus="OnInputGotFocus" />
-                                        <TextBlock Text="Damit können z. B. die Gastgeber Fotos in der Galerie löschen, ohne ins Admin-Menü zu kommen."
+                                        <TextBlock Text="{l:Tr Admin.DeletePin}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBox x:Name="DeletePinTextBox" CornerRadius="10" FontSize="15" MaxLength="8" PasswordChar="•" Padding="10,8" Watermark="{l:Tr Admin.DeletePinEmpty}" GotFocus="OnInputGotFocus" />
+                                        <TextBlock Text="{l:Tr Admin.DeletePinHint}"
                                                    TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
                                     </StackPanel>
                                 </StackPanel>
@@ -158,37 +175,37 @@
                 </TabItem>
 
                 <!-- TAB 2: KAMERA -->
-                <TabItem Header="📷 Kamera">
+                <TabItem Header="{l:Tr Admin.TabCamera}">
                     <ScrollViewer Margin="0,10,-6,0" Padding="0,0,6,0">
                         <StackPanel Spacing="14">
 
                             <!-- Camera Selection -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="KAMERA-AUSWAHL" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.CameraSelection}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Aktive Kamera für die Booth" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.ActiveCamera}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ComboBox x:Name="CameraSelectionComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
-                                        <TextBlock x:Name="CameraDetectionStatusText" Text="Kameras werden erkannt..." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,2,0,0" />
+                                        <TextBlock x:Name="CameraDetectionStatusText" Text="{l:Tr Admin.DetectingCameras}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,2,0,0" />
                                     </StackPanel>
 
-                                    <CheckBox x:Name="MirrorLiveViewCheckBox" Content="Live-View horizontal spiegeln (Spiegeleffekt)" Margin="0,4,0,0" />
+                                    <CheckBox x:Name="MirrorLiveViewCheckBox" Content="{l:Tr Admin.MirrorLiveView}" Margin="0,4,0,0" />
 
                                     <StackPanel Spacing="2">
-                                        <CheckBox x:Name="LiveViewPowerSavingCheckBox" Content="🔋 Akku-Sparmodus: Live-Bild erst ab dem Countdown" />
-                                        <TextBlock Text="Auf dem Startbildschirm ruht die Kamera (bei DSLRs bleibt der Spiegel unten) – schont den Kamera-Akku spürbar."
+                                        <CheckBox x:Name="LiveViewPowerSavingCheckBox" Content="{l:Tr Admin.BatterySaver}" />
+                                        <TextBlock Text="{l:Tr Admin.BatterySaverHint}"
                                                    TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="28,0,0,0" />
                                     </StackPanel>
 
                                     <StackPanel Spacing="2">
-                                        <CheckBox x:Name="GuestLooksCheckBox" Content="Gäste können einen Look wählen (Sonnig, Glam S/W, Vintage …)" />
-                                        <TextBlock Text="Nach der Aufnahme per Fingertipp – gespeichert und gedruckt wird der gewählte Look, die Originalfotos bleiben unverändert."
+                                        <CheckBox x:Name="GuestLooksCheckBox" Content="{l:Tr Admin.Looks}" />
+                                        <TextBlock Text="{l:Tr Admin.LooksHint}"
                                                    TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="28,0,0,0" />
                                     </StackPanel>
 
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Schönheitsfilter (Hautglättung)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.BeautyFilter}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ComboBox x:Name="BeautyFilterComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                     </StackPanel>
                                 </StackPanel>
@@ -197,15 +214,15 @@
                             <!-- DSLR / Multi-Vendor Info -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="6">
-                                    <TextBlock Text="HERSTELLER-UNTERSTÜTZUNG (NIKON, CANON, SONY, FUJI ETC.)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
-                                    <TextBlock Text="Auf Linux &amp; Raspberry Pi steuert Lumio Kameras aller gängigen Marken nativ über gphoto2." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:Tr Admin.VendorSupport}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.VendorSupportHint}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
                             <!-- DSLR Manual Controls -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Text="DSLR-KAMERASTEUERUNG (USB / PTP)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.DslrControl}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -216,13 +233,13 @@
 
                                         <!-- ISO -->
                                         <StackPanel Grid.Column="0" Spacing="4">
-                                            <TextBlock Text="ISO-Empfindlichkeit" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.Iso}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <ComboBox x:Name="CameraIsoComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                         </StackPanel>
 
                                         <!-- Shutter Speed -->
                                         <StackPanel Grid.Column="2" Spacing="4">
-                                            <TextBlock Text="Verschlusszeit" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.Shutter}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <ComboBox x:Name="CameraShutterComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                         </StackPanel>
                                     </Grid>
@@ -236,24 +253,24 @@
 
                                         <!-- Aperture -->
                                         <StackPanel Grid.Column="0" Spacing="4">
-                                            <TextBlock Text="Blende (f-Zahl)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.Aperture}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <ComboBox x:Name="CameraApertureComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                         </StackPanel>
 
                                         <!-- White Balance -->
                                         <StackPanel Grid.Column="2" Spacing="4">
-                                            <TextBlock Text="Weißabgleich" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.WhiteBalance}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <ComboBox x:Name="CameraWhiteBalanceComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                         </StackPanel>
                                     </Grid>
 
                                     <!-- Exposure Compensation -->
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Belichtungskorrektur (Helligkeit)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.Exposure}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ComboBox x:Name="CameraExposureCompComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                     </StackPanel>
 
-                                    <TextBlock Text="💡 Tipp für Blitz &amp; Partylicht: ISO 200–400, 1/125s und Blende f/5.6." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,0" />
+                                    <TextBlock Text="{l:Tr Admin.DslrTip}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,0" />
                                 </StackPanel>
                             </Border>
 
@@ -262,14 +279,14 @@
                 </TabItem>
 
                 <!-- TAB 3: AUFNAHME & VORLAGE -->
-                <TabItem Header="🎬 Aufnahme">
+                <TabItem Header="{l:Tr Admin.TabCapture}">
                     <ScrollViewer Margin="0,10,-6,0" Padding="0,0,6,0">
                         <StackPanel Spacing="14">
 
                             <!-- Template Selection -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="FOTO-LAYOUT &amp; VORLAGE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.Layout}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                                     <ComboBox x:Name="TemplateSelectionComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                 </StackPanel>
                             </Border>
@@ -277,19 +294,19 @@
                             <!-- Photo Branding & Event Text -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="FOTO-BRANDING &amp; EVENT-TEXT" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.Branding}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
-                                    <CheckBox x:Name="ShowLogoCheckBox" Content="Lumio-Logo in Foto-Ecke einblenden" />
+                                    <CheckBox x:Name="ShowLogoCheckBox" Content="{l:Tr Admin.ShowLogo}" />
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Logo-Position" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.LogoPosition}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ComboBox x:Name="LogoPositionComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
                                     </StackPanel>
 
-                                    <CheckBox x:Name="ShowEventTextCheckBox" Content="Event-Text auf Fotos drucken / einblenden" Margin="0,4,0,0" />
+                                    <CheckBox x:Name="ShowEventTextCheckBox" Content="{l:Tr Admin.ShowEventText}" Margin="0,4,0,0" />
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="Format des Event-Textes" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.EventTextFormat}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ComboBox x:Name="EventTextFormatComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
-                                        <TextBlock Text="💡 Vorschau auf dem Foto: Mein Event – 2026" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,2,0,0" />
+                                        <TextBlock Text="{l:Tr Admin.EventTextPreview}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,2,0,0" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -297,7 +314,7 @@
                             <!-- Timing & Video -->
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="TIMER &amp; ZEITEN" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.Timers}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -305,18 +322,18 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Spacing="4">
-                                            <TextBlock Text="Countdown (Sekunden)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.Countdown}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <NumericUpDown x:Name="CountdownUpDown" Minimum="1" Maximum="15" Value="3" CornerRadius="10" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Spacing="4">
-                                            <TextBlock Text="Vorschau (Sekunden)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{l:Tr Admin.ReviewSeconds}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                             <NumericUpDown x:Name="ReviewUpDown" Minimum="3" Maximum="60" Value="12" CornerRadius="10" />
                                         </StackPanel>
                                     </Grid>
 
-                                    <CheckBox x:Name="EnableVideoMessagesCheckBox" Content="Videobotschaften auf dem Startbildschirm aktivieren" Margin="0,8,0,0" />
+                                    <CheckBox x:Name="EnableVideoMessagesCheckBox" Content="{l:Tr Admin.EnableVideo}" Margin="0,8,0,0" />
                                     <StackPanel Spacing="4" Margin="0,4,0,0">
-                                        <TextBlock Text="Max. Videobotschaft-Dauer (Sekunden)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{l:Tr Admin.VideoMax}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <NumericUpDown x:Name="VideoDurationUpDown" Minimum="5" Maximum="120" Value="20" CornerRadius="10" />
                                     </StackPanel>
                                 </StackPanel>
@@ -327,18 +344,18 @@
                 </TabItem>
 
                 <!-- TAB 4: DRUCKER -->
-                <TabItem Header="🖨️ Drucker">
+                <TabItem Header="{l:Tr Admin.TabPrinter}">
                     <ScrollViewer Margin="0,10,-6,0" Padding="0,0,6,0">
                         <StackPanel Spacing="14">
 
                             <Border Background="{StaticResource SurfaceElevatedBrush}" CornerRadius="14" Padding="16">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="DRUCKER (CANON SELPHY / CUPS)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                                    <TextBlock Text="{l:Tr Admin.PrinterSection}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                                     <ComboBox x:Name="PrinterComboBox" HorizontalAlignment="Stretch" CornerRadius="10" />
-                                    <TextBlock Text="💡 Einträge mit „(WLAN)“ drucken direkt übers Netzwerk (IPP) – ganz ohne Druckertreiber."
+                                    <TextBlock Text="{l:Tr Admin.WlanHint}"
                                                TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                                    <CheckBox x:Name="AutoPrintCheckBox" Content="Automatischer Sofortdruck nach der Aufnahme" Margin="0,4,0,0" />
-                                    <CheckBox x:Name="BorderlessPrintCheckBox" Content="Randlos drucken (ganze 10x15-Karte, minimal beschnitten)" />
+                                    <CheckBox x:Name="AutoPrintCheckBox" Content="{l:Tr Admin.AutoPrint}" Margin="0,4,0,0" />
+                                    <CheckBox x:Name="BorderlessPrintCheckBox" Content="{l:Tr Admin.Borderless}" />
                                 </StackPanel>
                             </Border>
 
@@ -360,8 +377,8 @@
                     Margin="0,8,0,0">
                 <StackPanel Spacing="4">
                     <Grid>
-                        <TextBlock Text="⌨️ Bildschirmtastatur" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" VerticalAlignment="Center" />
-                        <Button HorizontalAlignment="Right" Content="Schließen ▼" FontSize="11" Padding="8,4" CornerRadius="6" Click="OnCloseKeyboardClick" />
+                        <TextBlock Text="{l:Tr Osk.Title}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Content="{l:Tr Osk.Close}" FontSize="11" Padding="8,4" CornerRadius="6" Click="OnCloseKeyboardClick" />
                     </Grid>
 
                     <!-- Numbers Row -->
@@ -438,7 +455,7 @@
                         <Button Grid.Column="4" Content="B" Margin="1" Click="OnKeyClick" Tag="B" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         <Button Grid.Column="5" Content="N" Margin="1" Click="OnKeyClick" Tag="N" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         <Button Grid.Column="6" Content="M" Margin="1" Click="OnKeyClick" Tag="M" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                        <Button Grid.Column="7" Content="LEERZEICHEN" Margin="1" Click="OnKeyClick" Tag=" " HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        <Button Grid.Column="7" Content="{l:Tr Osk.Space}" Margin="1" Click="OnKeyClick" Tag=" " HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         <Button Grid.Column="8" Content="-" Margin="1" Click="OnKeyClick" Tag="-" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         <Button Grid.Column="9" Content="." Margin="1" Click="OnKeyClick" Tag="." HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                     </Grid>
@@ -453,8 +470,8 @@
                     <ColumnDefinition Width="1.5*" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" Content="Abbrechen" CornerRadius="14" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnCloseClick" />
-                <Button Grid.Column="2" Content="Speichern &amp; Übernehmen" Background="{StaticResource AccentGradientBrush}" Foreground="White" FontWeight="Bold" CornerRadius="14" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnSaveClick" />
+                <Button Grid.Column="0" Content="{l:Tr Common.Cancel}" CornerRadius="14" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnCloseClick" />
+                <Button Grid.Column="2" Content="{l:Tr Admin.Save}" Background="{StaticResource AccentGradientBrush}" Foreground="White" FontWeight="Bold" CornerRadius="14" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnSaveClick" />
             </Grid>
         </Grid>
     </Border>

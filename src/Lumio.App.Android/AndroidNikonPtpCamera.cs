@@ -81,7 +81,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         _settings = settings;
     }
 
-    public string DisplayName { get; private set; } = "Nikon Kamera (USB-OTG)";
+    public string DisplayName { get; private set; } = Lumio.Core.Localization.L.T("Ptp.DefaultName");
 
     public CameraStatus Status
     {
@@ -123,7 +123,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
                     if (IsNikonDevice(dev))
                     {
                         var name = GetNikonModelName(dev);
-                        results.Add(new CameraDeviceInfo(GetDeviceKey(dev), $"📷 {name} (USB-OTG PTP)"));
+                        results.Add(new CameraDeviceInfo(GetDeviceKey(dev), Lumio.Core.Localization.L.F("Ptp.Option", name)));
                     }
                 }
             }
@@ -202,7 +202,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
             0x0438 => "Nikon D5500",
             0x042C => "Nikon D5300",
             0x042E => "Nikon D7200 / D7500",
-            _ => "Nikon DSLR (PTP)"
+            _ => Lumio.Core.Localization.L.T("Ptp.GenericName")
         };
     }
 
@@ -217,7 +217,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (usbManager is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Android USB-Dienst nicht verfügbar.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Android.UsbServiceMissing"));
         }
 
         // Find Nikon device
@@ -240,13 +240,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (targetDevice is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException(
-                "Keine Nikon-Kamera per USB-OTG gefunden.\n\n" +
-                "Bitte prüfen:\n" +
-                "1. Ist das USB-OTG-Kabel fest mit dem Tablet und der Kamera verbunden?\n" +
-                "2. Ist die Kamera eingeschaltet?\n" +
-                "3. Bei Nikon D5600: Kamera-Flugmodus auf AN stellen (damit SnapBridge Bluetooth den USB-Port nicht blockiert).\n" +
-                "4. Bei Nikon Z 50 II: Direkt per USB-C verbinden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NotFound"));
         }
 
         _device = targetDevice;
@@ -256,7 +250,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (!await UsbPermission.RequestAsync(_activity, usbManager, _device, cancellationToken))
         {
             Status = CameraStatus.Error;
-            throw new CameraException("USB-Zugriff auf die Nikon-Kamera wurde verweigert.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.AccessDenied"));
         }
 
         // Open device connection
@@ -264,7 +258,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (_connection is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Konnte USB-Verbindung zur Nikon-Kamera nicht öffnen.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.OpenFailed"));
         }
 
         // Locate PTP Interface and endpoints
@@ -285,7 +279,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (_interface is null || !_connection.ClaimInterface(_interface, force: true))
         {
             Status = CameraStatus.Error;
-            throw new CameraException("PTP-Schnittstelle der Kamera konnte nicht reserviert werden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.ClaimFailed"));
         }
 
         for (int i = 0; i < _interface.EndpointCount; i++)
@@ -307,7 +301,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         if (_bulkIn is null || _bulkOut is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Erforderliche USB-Bulk-Endpunkte wurden an der Kamera nicht gefunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NoEndpoints"));
         }
 
         // Initialize PTP Session (OpenSession sessionId = 1)
@@ -348,7 +342,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
             }
 
             if (responseCode != PtpRcOk && responseCode != PtpRcSessionAlreadyOpen)
-                throw new CameraException($"Kamera lehnt die PTP-Sitzung ab (Code 0x{responseCode:X4}).");
+                throw new CameraException(Lumio.Core.Localization.L.F("Ptp.SessionRejected", responseCode));
 
             Log.Info(LogTag, $"{DisplayName}: PTP session opened (response 0x{responseCode:X4})");
             Status = CameraStatus.Connected;
@@ -357,7 +351,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
         {
             Log.Error(LogTag, $"{DisplayName}: OpenSession failed: {ex}");
             Status = CameraStatus.Error;
-            throw new CameraException($"Fehler beim Starten der PTP-Sitzung: {ex.Message}", ex);
+            throw new CameraException(Lumio.Core.Localization.L.F("Ptp.SessionStartFailed", ex.Message), ex);
         }
         finally
         {
@@ -368,7 +362,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
     public Task StartLiveViewAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("Nikon-Kamera ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NotConnected"));
 
         if (_liveViewTask is not null || _isLiveViewRunning)
             return Task.CompletedTask;
@@ -508,7 +502,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
     public async Task<CapturedPhoto> CapturePhotoAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("Nikon-Kamera ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NotConnected"));
 
         _isCapturing = true;
         var hadLiveView = _isLiveViewRunning;
@@ -545,8 +539,8 @@ public sealed class AndroidNikonPtpCamera : ICameraService
                     if (handles.Count == 0)
                     {
                         throw new CameraException(focusResult == PtpRcNikonOutOfFocus
-                            ? "Die Kamera konnte nicht scharfstellen. Bitte Motiv/Licht prüfen oder das Objektiv auf manuellen Fokus (M) stellen."
-                            : "Die Kamera hat nicht ausgelöst. Bitte Fokus und Kamera-Einstellungen prüfen.");
+                            ? Lumio.Core.Localization.L.T("Ptp.OutOfFocus")
+                            : Lumio.Core.Localization.L.T("Ptp.NotTriggered"));
                     }
 
                     for (var attempt = 0; attempt < 25; attempt++)
@@ -582,11 +576,11 @@ public sealed class AndroidNikonPtpCamera : ICameraService
 
                         if (rawOnly)
                         {
-                            throw new CameraException("Die Kamera speichert nur RAW. Bitte an der Kamera die Bildqualität auf JPEG oder RAW+JPEG stellen.");
+                            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.RawOnly"));
                         }
                         await Task.Delay(200, cancellationToken);
                     }
-                    throw new CameraException("Foto wurde ausgelöst, konnte aber nicht von der Kamera geladen werden.");
+                    throw new CameraException(Lumio.Core.Localization.L.T("Ptp.LoadFailed"));
                 }
             }
             finally
@@ -628,7 +622,7 @@ public sealed class AndroidNikonPtpCamera : ICameraService
             var (captureCode, _) = await ExecuteCommandNoDataAsync(PtpOcInitiateCapture, 0x00000000, 0x00000000);
             Log.Info(LogTag, $"InitiateCapture (card): 0x{captureCode:X4}");
             if (captureCode != PtpRcOk)
-                throw new CameraException($"Die Kamera hat nicht ausgelöst (PTP Code 0x{captureCode:X4}).");
+                throw new CameraException(Lumio.Core.Localization.L.F("Ptp.NotTriggeredCode", captureCode));
 
             // Wait until the camera has finished writing, then pick the new JPEG (skips new folders and RAW files)
             for (var attempt = 0; attempt < 35; attempt++) // up to ~10 seconds
@@ -647,12 +641,12 @@ public sealed class AndroidNikonPtpCamera : ICameraService
                     var (code, data) = await ExecuteCommandWithDataAsync(PtpOcGetObject, handle);
                     Log.Info(LogTag, $"GetObject (card 0x{handle:X8}): 0x{code:X4}, {data?.Length ?? 0} bytes");
                     if (code != PtpRcOk || data is null || data.Length == 0)
-                        throw new CameraException($"Foto-Übertragung von der Kamera fehlgeschlagen (PTP Code 0x{code:X4}).");
+                        throw new CameraException(Lumio.Core.Localization.L.F("Ptp.TransferFailed", code));
                     return new CapturedPhoto(data, DateTimeOffset.Now);
                 }
             }
 
-            throw new CameraException("Nikon-Fotoauslösung: Kein neues Foto auf der Kamera gefunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NoNewPhoto"));
         }
         finally
         {
@@ -825,20 +819,20 @@ public sealed class AndroidNikonPtpCamera : ICameraService
     private Task<(ushort Code, byte[]? Data)> ExecuteCommandNoDataAsync(ushort opcode, params uint[] parameters)
     {
         if (_connection is null || _bulkOut is null || _bulkIn is null)
-            throw new CameraException("USB-Verbindung nicht initialisiert.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NotInitialized"));
 
         var cmdPacket = CreateCommandPacket(opcode, parameters);
         var sent = _connection.BulkTransfer(_bulkOut, cmdPacket, cmdPacket.Length, 3000);
         if (sent < 0)
         {
-            throw new CameraException($"USB-Fehler beim Senden des Befehls 0x{opcode:X4}");
+            throw new CameraException(Lumio.Core.Localization.L.F("Ptp.SendFailed", opcode));
         }
 
         var respBuffer = new byte[512];
         var received = _connection.BulkTransfer(_bulkIn, respBuffer, respBuffer.Length, 5000);
         if (received < 12)
         {
-            throw new CameraException($"USB-Fehler oder Timeout beim Empfang der Antwort auf 0x{opcode:X4}");
+            throw new CameraException(Lumio.Core.Localization.L.F("Ptp.ReceiveFailed", opcode));
         }
 
         var responseCode = BinaryPrimitives.ReadUInt16LittleEndian(respBuffer.AsSpan(6, 2));
@@ -848,13 +842,13 @@ public sealed class AndroidNikonPtpCamera : ICameraService
     private Task<(ushort Code, byte[]? Data)> ExecuteCommandWithDataAsync(ushort opcode, params uint[] parameters)
     {
         if (_connection is null || _bulkOut is null || _bulkIn is null)
-            throw new CameraException("USB-Verbindung nicht initialisiert.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ptp.NotInitialized"));
 
         var cmdPacket = CreateCommandPacket(opcode, parameters);
         var sent = _connection.BulkTransfer(_bulkOut, cmdPacket, cmdPacket.Length, 3000);
         if (sent < 0)
         {
-            throw new CameraException($"USB-Fehler beim Senden des Befehls 0x{opcode:X4}");
+            throw new CameraException(Lumio.Core.Localization.L.F("Ptp.SendFailed", opcode));
         }
 
         // Read Data packet header

@@ -87,7 +87,7 @@ public sealed class AndroidUvcCamera : ICameraService
         _settings = settings;
     }
 
-    public string DisplayName { get; private set; } = "USB-Kamera (UVC)";
+    public string DisplayName { get; private set; } = Lumio.Core.Localization.L.T("Uvc.DefaultName");
 
     public CameraStatus Status
     {
@@ -122,7 +122,7 @@ public sealed class AndroidUvcCamera : ICameraService
 
     public static IReadOnlyList<CameraDeviceInfo> FindConnectedDevices(Activity activity) =>
         FindDevices(activity)
-            .Select(d => new CameraDeviceInfo($"uvc:{d.VendorId:X4}:{d.ProductId:X4}", $"🎥 {GetModelName(d)} (USB-Webcam / UVC)"))
+            .Select(d => new CameraDeviceInfo($"uvc:{d.VendorId:X4}:{d.ProductId:X4}", Lumio.Core.Localization.L.F("Uvc.Option", GetModelName(d))))
             .ToList();
 
     private static List<UsbDevice> FindDevices(Activity activity)
@@ -149,7 +149,7 @@ public sealed class AndroidUvcCamera : ICameraService
         var name = !string.IsNullOrEmpty(product) && !string.IsNullOrEmpty(manufacturer) && product.Contains(manufacturer, StringComparison.OrdinalIgnoreCase)
             ? product
             : string.Join(" ", new[] { manufacturer, product }.Where(s => !string.IsNullOrWhiteSpace(s)));
-        return string.IsNullOrWhiteSpace(name) ? "USB-Kamera" : name.Trim();
+        return string.IsNullOrWhiteSpace(name) ? Lumio.Core.Localization.L.T("Camera.UsbFallbackName") : name.Trim();
     }
 
     #endregion
@@ -165,19 +165,15 @@ public sealed class AndroidUvcCamera : ICameraService
         try
         {
             var usbManager = (UsbManager?)_activity.GetSystemService(Context.UsbService)
-                             ?? throw new CameraException("Android USB-Dienst nicht verfügbar.");
+                             ?? throw new CameraException(Lumio.Core.Localization.L.T("Android.UsbServiceMissing"));
 
-            _device = SelectDevice(usbManager) ?? throw new CameraException(
-                "Keine USB-Webcam (UVC) gefunden.\n\n" +
-                "Bitte prüfen:\n" +
-                "1. Ist die Kamera eingeschaltet und per USB-C verbunden?\n" +
-                "2. Nikon Z 50 II: Im Kameramenü unter USB die Option 'UVC/UAC' (USB-Webcam) wählen.");
+            _device = SelectDevice(usbManager) ?? throw new CameraException(Lumio.Core.Localization.L.T("Uvc.NotFound"));
             DisplayName = GetModelName(_device);
 
             if (!await UsbPermission.RequestAsync(_activity, usbManager, _device, cancellationToken).ConfigureAwait(false))
-                throw new CameraException($"USB-Zugriff auf {DisplayName} wurde verweigert.");
+                throw new CameraException(Lumio.Core.Localization.L.F("Usb.AccessDenied", DisplayName));
 
-            _connection = usbManager.OpenDevice(_device) ?? throw new CameraException($"USB-Verbindung zu {DisplayName} konnte nicht geöffnet werden.");
+            _connection = usbManager.OpenDevice(_device) ?? throw new CameraException(Lumio.Core.Localization.L.F("Uvc.OpenFailed", DisplayName));
 
             var raw = _connection.GetRawDescriptors() ?? [];
             var isoPacketSizes = ParseIsoPacketSizes(raw);
@@ -207,17 +203,17 @@ public sealed class AndroidUvcCamera : ICameraService
                 _streamInterface = streamingBase ?? _isoSettings[0].Interface;
 
             if (_streamInterface is null || (_streamEndpoint is null && _isoSettings.Count == 0))
-                throw new CameraException($"{DisplayName}: Kein unterstützter Video-Stream gefunden.");
+                throw new CameraException(Lumio.Core.Localization.L.F("Uvc.NoStream", DisplayName));
 
             if (_controlInterface is not null)
                 _connection.ClaimInterface(_controlInterface, true);
             if (!_connection.ClaimInterface(_streamInterface, true))
-                throw new CameraException($"{DisplayName}: Video-Schnittstelle konnte nicht reserviert werden.");
+                throw new CameraException(Lumio.Core.Localization.L.F("Uvc.ClaimFailed", DisplayName));
 
             var (uvcVersion, formats) = ParseDescriptors(raw, _streamInterface.Id);
             _formats = formats;
             _deviceKey = $"{_device.VendorId:X4}:{_device.ProductId:X4}";
-            _format = PreferredFormat(formats) ?? throw new CameraException($"{DisplayName}: Kein MJPEG- oder YUY2-Videoformat verfügbar.");
+            _format = PreferredFormat(formats) ?? throw new CameraException(Lumio.Core.Localization.L.F("Uvc.NoFormat", DisplayName));
             Log.Info(LogTag, $"{DisplayName}: UVC {uvcVersion:X4}, {formats.Count} Formate, gewählt {(_format.IsMjpeg ? "MJPEG" : "YUY2")} {_format.Width}x{_format.Height} @ {10_000_000.0 / Math.Max(1, _format.FrameInterval):0.#} fps");
 
             _uvcVersion = uvcVersion;
@@ -229,7 +225,7 @@ public sealed class AndroidUvcCamera : ICameraService
             Log.Error(LogTag, $"Connect failed: {ex}");
             CloseConnection();
             Status = CameraStatus.Error;
-            throw ex as CameraException ?? new CameraException($"USB-Webcam konnte nicht verbunden werden: {ex.Message}", ex);
+            throw ex as CameraException ?? new CameraException(Lumio.Core.Localization.L.F("Uvc.ConnectFailed", ex.Message), ex);
         }
     }
 
@@ -473,14 +469,14 @@ public sealed class AndroidUvcCamera : ICameraService
         var connection = _connection!;
 
         if (connection.ControlTransfer((UsbAddressing)0x21, SetCur, VsProbeControl << 8, iface, probe, length, 2000) < 0)
-            throw new CameraException($"{DisplayName}: Video-Format wurde abgelehnt (UVC Probe).");
+            throw new CameraException(Lumio.Core.Localization.L.F("Uvc.FormatRejected", DisplayName));
 
         var negotiated = new byte[length];
         if (connection.ControlTransfer((UsbAddressing)0xA1, GetCur, VsProbeControl << 8, iface, negotiated, length, 2000) < 26)
             negotiated = probe;
 
         if (connection.ControlTransfer((UsbAddressing)0x21, SetCur, VsCommitControl << 8, iface, negotiated, length, 2000) < 0)
-            throw new CameraException($"{DisplayName}: Video-Stream konnte nicht gestartet werden (UVC Commit).");
+            throw new CameraException(Lumio.Core.Localization.L.F("Uvc.CommitFailed", DisplayName));
 
         var maxFrameSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(negotiated.AsSpan(18, 4));
         var maxPayload = (int)BinaryPrimitives.ReadUInt32LittleEndian(negotiated.AsSpan(22, 4));
@@ -505,7 +501,7 @@ public sealed class AndroidUvcCamera : ICameraService
     public Task StartLiveViewAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException($"{DisplayName} ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.F("Uvc.NotConnected", DisplayName));
         if (_streamTask is not null)
             return Task.CompletedTask;
 
@@ -598,7 +594,7 @@ public sealed class AndroidUvcCamera : ICameraService
                 var alt = setting.Interface.AlternateSetting;
                 if (!connection.SetInterface(setting.Interface))
                 {
-                    lastError = "nicht genug USB-Bandbreite";
+                    lastError = Lumio.Core.Localization.L.T("Uvc.Bandwidth");
                     Log.Warn(LogTag, $"Alt setting {alt}: bandwidth not available");
                     continue;
                 }
@@ -621,7 +617,7 @@ public sealed class AndroidUvcCamera : ICameraService
 
             connection.SetInterface(_streamInterface!);
             if (!TryLowerFormat())
-                throw new CameraException($"{DisplayName}: Videostream konnte nicht gestartet werden ({lastError ?? "keine passende USB-Einstellung"}).");
+                throw new CameraException(Lumio.Core.Localization.L.F("Uvc.StreamFailed", DisplayName, lastError ?? Lumio.Core.Localization.L.T("Uvc.NoMatchingSetting")));
         }
     }
 
@@ -819,7 +815,7 @@ public sealed class AndroidUvcCamera : ICameraService
     public async Task<CapturedPhoto> CapturePhotoAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException($"{DisplayName} ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.F("Uvc.NotConnected", DisplayName));
 
         if (_streamTask is null)
             await StartLiveViewAsync(cancellationToken).ConfigureAwait(false);
@@ -838,7 +834,7 @@ public sealed class AndroidUvcCamera : ICameraService
         }
         catch (TimeoutException)
         {
-            jpeg = _latestJpeg ?? throw new CameraException($"{DisplayName} liefert keine Bilder.");
+            jpeg = _latestJpeg ?? throw new CameraException(Lumio.Core.Localization.L.F("Uvc.NoFrames", DisplayName));
         }
 
         return new CapturedPhoto(jpeg, DateTimeOffset.Now);

@@ -207,7 +207,7 @@ public sealed class SelphyPrintService
         var targetPrinter = !string.IsNullOrWhiteSpace(printerName) ? printerName : AutoDetectSelphyPrinter();
         if (string.IsNullOrWhiteSpace(targetPrinter))
         {
-            throw new InvalidOperationException("Kein Drucker gefunden oder ausgewählt.");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.T("Print.NoPrinter"));
         }
 
         if (CustomPrintHandler is not null)
@@ -222,7 +222,7 @@ public sealed class SelphyPrintService
             // Saved WLAN printer not seen since the app started: look for it once more
             await NetworkPrinterDiscovery.ScanAsync(cancellationToken).ConfigureAwait(false);
             if (!NetworkPrinterDiscovery.TryGetUri(targetPrinter, out _))
-                throw new InvalidOperationException($"'{targetPrinter}' wurde im WLAN nicht gefunden. Ist der Drucker eingeschaltet und im selben Netzwerk?");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.F("Print.NotInWlan", targetPrinter));
         }
 
         if (NetworkPrinterDiscovery.TryGetUri(targetPrinter, out var ippUri))
@@ -439,7 +439,7 @@ public sealed class SelphyPrintService
                 if (proc.ExitCode != 0)
                 {
                     var err = await proc.StandardError.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-                    throw new InvalidOperationException($"CUPS Druckfehler (Code {proc.ExitCode}): {err}");
+                    throw new InvalidOperationException(Lumio.Core.Localization.L.F("Print.CupsError", proc.ExitCode, err));
                 }
             }
         }

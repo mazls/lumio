@@ -8,4 +8,9 @@
     <InternalsVisibleTo Include="Lumio.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Built-in languages (Lumio.Core.Localization.<code>.json) -->
+    <EmbeddedResource Include="Localization\*.json" />
+  </ItemGroup>
+
 </Project>

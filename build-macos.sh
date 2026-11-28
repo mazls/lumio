@@ -86,6 +86,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
     <key>CFBundleName</key><string>Lumio</string>
     <key>CFBundleDisplayName</key><string>Lumio</string>
     <key>CFBundleIdentifier</key><string>io.github.mazls.lumio</string>
@@ -97,13 +99,18 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>12.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSCameraUsageDescription</key><string>Lumio nimmt mit der Kamera die Fotos der Fotobox auf.</string>
-    <key>NSMicrophoneUsageDescription</key><string>Lumio nimmt den Ton für Videobotschaften auf.</string>
-    <key>NSLocalNetworkUsageDescription</key><string>Lumio sucht im WLAN nach Fotodruckern wie dem Canon Selphy.</string>
+    <key>NSCameraUsageDescription</key><string>Lumio uses the camera to take the photo booth pictures.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Lumio records the sound for video messages.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Lumio looks for photo printers such as the Canon Selphy on your Wi-Fi.</string>
     <key>NSBonjourServices</key><array><string>_ipp._tcp</string><string>_ipps._tcp</string></array>
 </dict>
 </plist>
 PLIST
+
+# German permission texts (macOS shows these dialogs in the system language)
+mkdir -p "$APP/Contents/Resources/de.lproj" "$APP/Contents/Resources/en.lproj"
+cp src/Lumio.App.iOS/Resources/de.lproj/InfoPlist.strings "$APP/Contents/Resources/de.lproj/InfoPlist.strings"
+cp src/Lumio.App.iOS/Resources/en.lproj/InfoPlist.strings "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 
 # Ad-hoc signature: required on Apple silicon; first launch needs right click > "Oeffnen" (not notarized)
 codesign --force --deep --sign - "$APP"

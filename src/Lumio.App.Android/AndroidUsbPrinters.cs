@@ -46,13 +46,13 @@ internal static class AndroidUsbPrinters
     public static async Task PrintAsync(Activity activity, byte[] jpeg, string printerName, int copies, bool borderless, CancellationToken cancellationToken)
     {
         var usbManager = (UsbManager?)activity.GetSystemService(Context.UsbService)
-                         ?? throw new InvalidOperationException("Android USB-Dienst nicht verfügbar.");
+                         ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Android.UsbServiceMissing"));
         var device = FindDevices(activity).FirstOrDefault(d => DisplayName(d) == printerName)
                      ?? FindDevices(activity).FirstOrDefault()
-                     ?? throw new InvalidOperationException("Kein Drucker am USB-Anschluss gefunden. Ist der Selphy eingeschaltet und per USB verbunden?");
+                     ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Usb.NoPrinter"));
 
         if (!await UsbPermission.RequestAsync(activity, usbManager, device, cancellationToken).ConfigureAwait(false))
-            throw new InvalidOperationException($"USB-Zugriff auf {DisplayName(device)} wurde verweigert.");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.F("Usb.AccessDenied", DisplayName(device)));
 
         await PrintLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -91,7 +91,7 @@ internal static class AndroidUsbPrinters
     {
         var product = device.ProductName?.Trim();
         var manufacturer = device.ManufacturerName?.Trim();
-        var name = string.IsNullOrEmpty(product) ? "USB-Drucker"
+        var name = string.IsNullOrEmpty(product) ? Lumio.Core.Localization.L.T("Printer.UsbFallbackName")
             : string.IsNullOrEmpty(manufacturer) || product.Contains(manufacturer, StringComparison.OrdinalIgnoreCase) ? product
             : $"{manufacturer} {product}";
         return name + NameSuffix;
@@ -132,7 +132,7 @@ internal static class AndroidUsbPrinters
 
         public static UsbHttpHandler Open(UsbManager usbManager, UsbDevice device)
         {
-            var iface = FindIppInterface(device) ?? throw new InvalidOperationException("Der Drucker unterstützt kein Drucken per USB (IPP over USB).");
+            var iface = FindIppInterface(device) ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Usb.NoIppUsb"));
             UsbEndpoint? outEndpoint = null, inEndpoint = null;
             for (var i = 0; i < iface.EndpointCount; i++)
             {
@@ -142,13 +142,13 @@ internal static class AndroidUsbPrinters
                 else inEndpoint ??= ep;
             }
             if (outEndpoint is null || inEndpoint is null)
-                throw new InvalidOperationException("USB-Druckerschnittstelle ohne Datenkanäle.");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.T("Usb.NoEndpoints"));
 
-            var connection = usbManager.OpenDevice(device) ?? throw new InvalidOperationException("USB-Verbindung zum Drucker konnte nicht geöffnet werden.");
+            var connection = usbManager.OpenDevice(device) ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Usb.OpenFailed"));
             if (!connection.ClaimInterface(iface, true))
             {
                 connection.Close();
-                throw new InvalidOperationException("Der Drucker ist belegt (USB-Schnittstelle konnte nicht reserviert werden).");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.T("Usb.Busy"));
             }
             connection.SetInterface(iface); // the IPP-over-USB function is an alternate setting of the printer interface
             return new UsbHttpHandler(connection, iface, outEndpoint, inEndpoint);
@@ -179,7 +179,7 @@ internal static class AndroidUsbPrinters
                 var count = Math.Min(ChunkSize, data.Length - offset);
                 var written = _connection.BulkTransfer(_out, data, offset, count, 10_000);
                 if (written <= 0)
-                    throw new IOException("Daten konnten nicht an den Drucker gesendet werden (USB).");
+                    throw new IOException(Lumio.Core.Localization.L.T("Usb.SendFailed"));
                 offset += written;
             }
         }
@@ -271,7 +271,7 @@ internal static class AndroidUsbPrinters
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (DateTime.UtcNow > _deadline)
-                    throw new TimeoutException("Der Drucker hat nicht geantwortet (USB).");
+                    throw new TimeoutException(Lumio.Core.Localization.L.T("Usb.NoAnswer"));
                 var read = owner._connection.BulkTransfer(owner._in, _transfer, _transfer.Length, ReadTimeoutMs);
                 if (read > 0)
                     _pending.AddRange(_transfer.AsSpan(0, read).ToArray());

@@ -56,9 +56,9 @@ public sealed class WebcamCamera : ICameraService
             var name = d.Name;
             var panel = d.EnclosureLocation?.Panel;
             if (panel == Windows.Devices.Enumeration.Panel.Front && !name.Contains("Front", StringComparison.OrdinalIgnoreCase))
-                name += " (Frontkamera)";
+                name += Lumio.Core.Localization.L.T("Camera.FrontSuffix");
             else if (panel == Windows.Devices.Enumeration.Panel.Back && !name.Contains("Back", StringComparison.OrdinalIgnoreCase) && !name.Contains("Rear", StringComparison.OrdinalIgnoreCase))
-                name += " (Rückkamera)";
+                name += Lumio.Core.Localization.L.T("Camera.BackSuffix");
 
             return new CameraDeviceInfo(d.Id, name);
         })
@@ -183,21 +183,21 @@ public sealed class WebcamCamera : ICameraService
         {
             await CleanupAsync();
             Status = CameraStatus.Error;
-            throw new CameraException($"Webcam konnte nicht initialisiert werden ({ex.Message.Trim()})", ex);
+            throw new CameraException(Lumio.Core.Localization.L.F("Camera.WebcamInitFailed", ex.Message.Trim()), ex);
         }
     }
 
     public async Task StartLiveViewAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("Kamera ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.NotConnected"));
 
         if (_reader is null || _liveViewRunning)
             return;
 
         var status = await _reader.StartAsync().AsTask(cancellationToken);
         if (status != MediaFrameReaderStartStatus.Success)
-            throw new CameraException($"Live-View konnte nicht gestartet werden: {status}");
+            throw new CameraException(Lumio.Core.Localization.L.F("Camera.LiveViewFailed", status));
 
         _liveViewRunning = true;
     }
@@ -221,7 +221,7 @@ public sealed class WebcamCamera : ICameraService
     public async Task<CapturedPhoto> CapturePhotoAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("Kamera ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.NotConnected"));
 
         var wasRunning = _liveViewRunning;
         if (!wasRunning)
@@ -245,7 +245,7 @@ public sealed class WebcamCamera : ICameraService
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new CameraException("Timeout beim Warten auf ein Kamerabild.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.FrameTimeout"));
         }
         finally
         {
@@ -295,14 +295,14 @@ public sealed class WebcamCamera : ICameraService
                 }
                 else
                 {
-                    uint temp = settings.WhiteBalance switch
+                    uint temp = DslrOptions.NormalizeWhiteBalance(settings.WhiteBalance) switch
                     {
-                        var s when s.Contains("Kunstlicht") => 3200,
-                        var s when s.Contains("Leuchtstoff") => 4000,
-                        var s when s.Contains("Tageslicht") => 5400,
-                        var s when s.Contains("Blitz") => 5600,
-                        var s when s.Contains("Bewölkt") => 6500,
-                        var s when s.Contains("Schatten") => 7500,
+                        "Tungsten" => 3200,
+                        "Fluorescent" => 4000,
+                        "Daylight" => 5400,
+                        "Flash" => 5600,
+                        "Cloudy" => 6500,
+                        "Shade" => 7500,
                         _ => 5400
                     };
                     controller.WhiteBalance.TrySetValue(temp);
@@ -336,7 +336,7 @@ public sealed class WebcamCamera : ICameraService
             return nonIr;
 
         return capture.FrameSources.Values.FirstOrDefault()
-               ?? throw new CameraException("Keine kompatible Videoquelle für die Kamera gefunden.");
+               ?? throw new CameraException(Lumio.Core.Localization.L.T("Camera.NoVideoSource"));
     }
 
     private static MediaFrameFormat? SelectFormat(MediaFrameSource source) =>
@@ -509,7 +509,7 @@ public sealed class WebcamCamera : ICameraService
         };
     }
 
-    public string DisplayName { get; private set; } = "USB Webcam";
+    public string DisplayName { get; private set; } = Lumio.Core.Localization.L.T("Camera.UsbWebcam");
 
     public CameraStatus Status
     {
@@ -533,7 +533,7 @@ public sealed class WebcamCamera : ICameraService
         {
             list.AddRange(FindMacDevices());
             if (list.Count == 0)
-                list.Add(new CameraDeviceInfo("simulated", "Virtuelle Kamera (Testmodus)"));
+                list.Add(new CameraDeviceInfo("simulated", Lumio.Core.Localization.L.T("Camera.Virtual")));
             return Task.FromResult<IReadOnlyList<CameraDeviceInfo>>(list);
         }
 
@@ -551,7 +551,7 @@ public sealed class WebcamCamera : ICameraService
                         continue;
 
                     var nameFile = Path.Combine(dir, "name");
-                    var name = File.Exists(nameFile) ? File.ReadAllText(nameFile).Trim() : $"USB Webcam ({node})";
+                    var name = File.Exists(nameFile) ? File.ReadAllText(nameFile).Trim() : Lumio.Core.Localization.L.F("Camera.UsbWebcamNode", node);
                     list.Add(new CameraDeviceInfo(devPath, name));
                 }
             }
@@ -560,21 +560,21 @@ public sealed class WebcamCamera : ICameraService
                 // Fallback /dev/video*
                 foreach (var dev in Directory.GetFiles("/dev", "video*").OrderBy(d => d))
                 {
-                    list.Add(new CameraDeviceInfo(dev, $"USB Webcam ({Path.GetFileName(dev)})"));
+                    list.Add(new CameraDeviceInfo(dev, Lumio.Core.Localization.L.F("Camera.UsbWebcamNode", Path.GetFileName(dev))));
                 }
             }
 
             // Check for Raspberry Pi camera module via rpicam-still / libcamera-still
             if (File.Exists("/usr/bin/rpicam-still") || File.Exists("/usr/bin/libcamera-still"))
             {
-                list.Insert(0, new CameraDeviceInfo("rpicam", "Raspberry Pi Camera Module"));
+                list.Insert(0, new CameraDeviceInfo("rpicam", Lumio.Core.Localization.L.T("Camera.RaspberryPiModule")));
             }
         }
         catch { }
 
         if (list.Count == 0)
         {
-            list.Add(new CameraDeviceInfo("simulated", "Virtuelle Kamera (Testmodus)"));
+            list.Add(new CameraDeviceInfo("simulated", Lumio.Core.Localization.L.T("Camera.Virtual")));
         }
 
         return Task.FromResult<IReadOnlyList<CameraDeviceInfo>>(list);
@@ -702,7 +702,7 @@ public sealed class WebcamCamera : ICameraService
 
             var proc = Process.Start(psi);
             if (proc is null)
-                throw new InvalidOperationException("ffmpeg konnte nicht gestartet werden.");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.T("Camera.FfmpegFailed"));
 
             _ffmpegProc = proc;
             _liveCts = new CancellationTokenSource();

@@ -26,17 +26,17 @@ public static class DigiCamControlManager
             bool hasCam = !string.IsNullOrWhiteSpace(cam) && !cam.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase) && cam != "null";
             if (hasCam)
             {
-                return new DigiCamStatus(true, true, $"Aktiv · Kamera: {cam}", true, cam, hasProc);
+                return new DigiCamStatus(true, true, Lumio.Core.Localization.L.F("DigiCam.ActiveCamera", cam), true, cam, hasProc);
             }
-            return new DigiCamStatus(true, false, "Aktiv (Webserver bereit, aber keine Kamera erkannt)", true, null, hasProc);
+            return new DigiCamStatus(true, false, Lumio.Core.Localization.L.T("DigiCam.ActiveNoCamera"), true, null, hasProc);
         }
         catch
         {
             if (hasProc)
             {
-                return new DigiCamStatus(true, false, "digiCamControl startet... (Webserver noch nicht bereit)", false, null, true);
+                return new DigiCamStatus(true, false, Lumio.Core.Localization.L.T("DigiCam.Starting"), false, null, true);
             }
-            return new DigiCamStatus(false, false, "digiCamControl ist derzeit nicht aktiv", false, null, false);
+            return new DigiCamStatus(false, false, Lumio.Core.Localization.L.T("DigiCam.Inactive"), false, null, false);
         }
     }
 }

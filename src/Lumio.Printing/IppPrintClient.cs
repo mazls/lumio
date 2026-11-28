@@ -74,7 +74,7 @@ public static class IppPrintClient
         WriteAttribute(request, TagNaturalLanguage, "attributes-natural-language", "de");
         WriteAttribute(request, TagUri, "printer-uri", ippUri);
         WriteAttribute(request, TagNameWithoutLanguage, "requesting-user-name", "Lumio");
-        WriteAttribute(request, TagNameWithoutLanguage, "job-name", "Lumio Foto");
+        WriteAttribute(request, TagNameWithoutLanguage, "job-name", Lumio.Core.Localization.L.T("Print.JobName"));
         WriteAttribute(request, TagMimeMediaType, "document-format", "image/jpeg");
 
         request.WriteByte(JobAttributesTag);
@@ -99,13 +99,13 @@ public static class IppPrintClient
 
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         if (body.Length < 8)
-            throw new InvalidOperationException("Ungültige Antwort vom Drucker.");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.T("Print.InvalidResponse"));
 
         // 0x0000-0x00FF = successful-ok (with or without ignored/substituted attributes)
         var status = BinaryPrimitives.ReadUInt16BigEndian(body.AsSpan(2, 2));
         if (status >= 0x0400)
         {
-            throw new InvalidOperationException($"Der Drucker hat den Auftrag abgelehnt (IPP-Status 0x{status:X4}{FindStatusMessage(body)}).");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.F("Print.Rejected", status, FindStatusMessage(body)));
         }
     }
 

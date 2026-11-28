@@ -108,7 +108,7 @@ public class DslrCamera : ICameraService
                         hasConnected = true;
                         var name = !string.IsNullOrWhiteSpace(dev.DisplayName)
                             ? dev.DisplayName
-                            : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : "DSLR Kamera");
+                            : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : Lumio.Core.Localization.L.T("Camera.DslrDefaultName"));
 
                         var id = !string.IsNullOrWhiteSpace(dev.SerialNumber)
                             ? dev.SerialNumber
@@ -128,7 +128,7 @@ public class DslrCamera : ICameraService
                         {
                             var name = !string.IsNullOrWhiteSpace(dev.DisplayName)
                                 ? dev.DisplayName
-                                : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : "DSLR Kamera");
+                                : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : Lumio.Core.Localization.L.T("Camera.DslrDefaultName"));
 
                             var id = !string.IsNullOrWhiteSpace(dev.SerialNumber)
                                 ? dev.SerialNumber
@@ -164,7 +164,7 @@ public class DslrCamera : ICameraService
                 foreach (var device in searcher.Get())
                 {
                     var pnpClass = device["PNPClass"]?.ToString() ?? "";
-                    var name = device["Name"]?.ToString() ?? device["Description"]?.ToString() ?? "DSLR Kamera";
+                    var name = device["Name"]?.ToString() ?? device["Description"]?.ToString() ?? Lumio.Core.Localization.L.T("Camera.DslrDefaultName");
                     var id = device["DeviceID"]?.ToString() ?? Guid.NewGuid().ToString();
 
                     if (pnpClass.Equals("Printer", StringComparison.OrdinalIgnoreCase) ||
@@ -183,7 +183,7 @@ public class DslrCamera : ICameraService
                     }
                     else if (!name.StartsWith("Nikon", StringComparison.OrdinalIgnoreCase) && id.Contains("VID_04B0", StringComparison.OrdinalIgnoreCase))
                     {
-                        name = $"Nikon Kamera ({name})";
+                        name = Lumio.Core.Localization.L.F("Camera.NikonName", name);
                     }
 
                     results.Add(new CameraDeviceInfo(id, name));
@@ -267,7 +267,7 @@ public class DslrCamera : ICameraService
                     _cameraDevice = dev;
                     DisplayName = !string.IsNullOrWhiteSpace(dev.DisplayName)
                         ? dev.DisplayName
-                        : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : "DSLR Kamera");
+                        : (!string.IsNullOrWhiteSpace(dev.DeviceName) ? dev.DeviceName : Lumio.Core.Localization.L.T("Camera.DslrDefaultName"));
                     Status = CameraStatus.Connected;
                     return;
                 }
@@ -303,12 +303,7 @@ public class DslrCamera : ICameraService
             }
 
             Status = CameraStatus.Error;
-            throw new CameraException(
-                "Keine DSLR/Systemkamera per USB gefunden.\n\n" +
-                "Bitte prüfen:\n" +
-                "1. Ist die Kamera (Nikon, Canon, Sony) per USB verbunden und eingeschaltet?\n" +
-                "2. Bei Nikon D5600: Kamera-Flugmodus auf AN stellen (damit SnapBridge Bluetooth den USB-Port nicht blockiert).\n" +
-                "3. Bei Nikon Z 50 II: Direkt per USB anstecken (kann auch nativ per USB-Streaming UVC genutzt werden).");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.DslrNotFoundWindows"));
         }
         else
         {
@@ -322,22 +317,15 @@ public class DslrCamera : ICameraService
             }
 
             Status = CameraStatus.Error;
-            throw new CameraException(
-                "Keine DSLR/Systemkamera per USB gefunden (gphoto2).\n\n" +
-                "Prüfe:\n" +
-                "1. Ist die Kamera (Nikon, Canon, Sony, Fuji) per USB verbunden und an?\n" +
-                (OperatingSystem.IsMacOS()
-                    ? "2. Ist die Kamera im USB-Modus 'PTP' bzw. 'PC-Verbindung'?\n" +
-                      "3. Fotos, Digitale Bilder oder andere Kamera-Apps schließen."
-                    : "2. Ist gphoto2 installiert? (sudo pacman -S gphoto2 oder sudo apt install gphoto2)\n" +
-                      "3. Blockiert ein Hintergrunddienst den USB-Port? (killall gvfs-gphoto2-volume-monitor)"));
+            throw new CameraException(Lumio.Core.Localization.L.T(
+                OperatingSystem.IsMacOS() ? "Camera.DslrNotFoundMac" : "Camera.DslrNotFoundLinux"));
         }
     }
 
     public Task StartLiveViewAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("DSLR ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.DslrNotConnected"));
 
         if (_liveViewTask is not null)
             return Task.CompletedTask;
@@ -410,7 +398,7 @@ public class DslrCamera : ICameraService
     public async Task<CapturedPhoto> CapturePhotoAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("DSLR ist nicht verbunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.DslrNotConnected"));
 
 #if WINDOWS || NET10_0_WINDOWS10_0_19041_0
         if (_cameraDevice is not null)
@@ -433,7 +421,7 @@ public class DslrCamera : ICameraService
                         }
                         else
                         {
-                            tcs.TrySetException(new CameraException("Foto konnte nicht von der Kamera übertragen werden."));
+                            tcs.TrySetException(new CameraException(Lumio.Core.Localization.L.T("Camera.TransferFailed")));
                         }
                     }
                     catch (Exception ex)
@@ -474,7 +462,7 @@ public class DslrCamera : ICameraService
                     catch (Exception ex2)
                     {
                         Debug.WriteLine($"CapturePhotoNoAf also failed: {ex2.Message}");
-                        throw new CameraException($"DSLR-Auslösung fehlgeschlagen: {ex1.Message}", ex1);
+                        throw new CameraException(Lumio.Core.Localization.L.F("Camera.DslrTriggerFailed", ex1.Message), ex1);
                     }
                 }
 
@@ -547,7 +535,7 @@ public class DslrCamera : ICameraService
             }
             catch (Exception ex)
             {
-                throw new CameraException($"DSLR-Auslösung per gphoto2 fehlgeschlagen: {ex.Message}", ex);
+                throw new CameraException(Lumio.Core.Localization.L.F("Camera.Gphoto2TriggerFailed", ex.Message), ex);
             }
             finally
             {

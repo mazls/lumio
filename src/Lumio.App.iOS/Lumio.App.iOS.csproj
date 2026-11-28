@@ -9,8 +9,8 @@
     <AssemblyName>Lumio</AssemblyName>
     <ApplicationId>io.github.mazls.lumio</ApplicationId>
     <ApplicationTitle>Lumio</ApplicationTitle>
-    <ApplicationVersion>150</ApplicationVersion>
-    <ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
+    <ApplicationVersion>160</ApplicationVersion>
+    <ApplicationDisplayVersion>1.6.0</ApplicationDisplayVersion>
     <!-- Simulator on this Mac by default; device builds pass -r ios-arm64 (see build-ipad.sh) -->
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
     <!-- Avalonia and SkiaSharp use reflection: keep the interpreter fallback and skip trimming of our assemblies -->

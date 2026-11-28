@@ -45,7 +45,7 @@ internal static class AndroidMp4Encoder
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var (frameCount, aviFrameDurationUs) = ReadAviInfo(aviPath);
         if (frameCount == 0)
-            throw new InvalidOperationException("Video contains no frames");
+            throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.NoFrames"));
 
         var audio = wavPath is not null && File.Exists(wavPath) ? ReadWav(wavPath) : null;
 
@@ -180,7 +180,7 @@ internal static class AndroidMp4Encoder
                 if (codec is null)
                 {
                     using var first = BitmapFactory.DecodeByteArray(batch[0], 0, batch[0].Length)
-                                      ?? throw new InvalidOperationException("First video frame is not decodable");
+                                      ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.FirstFrameUnreadable"));
                     (width, height) = TargetSize(first.Width, first.Height);
                     codec = CreateVideoEncoder(width, height, frameDurationUs);
                 }
@@ -193,7 +193,7 @@ internal static class AndroidMp4Encoder
                     if (frame is null) continue;
 
                     var inputIndex = DequeueInput(codec, info, samples, ref outputFormat);
-                    using (var image = codec.GetInputImage(inputIndex) ?? throw new InvalidOperationException("Encoder has no input image"))
+                    using (var image = codec.GetInputImage(inputIndex) ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.EncoderNoInputImage")))
                     {
                         CopyToImage(image, frame, width, height);
                     }
@@ -205,13 +205,13 @@ internal static class AndroidMp4Encoder
             }
 
             if (codec is null)
-                throw new InvalidOperationException("No decodable video frames");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.NoReadableFrames"));
 
             var eosIndex = DequeueInput(codec, info, samples, ref outputFormat);
             codec.QueueInputBuffer(eosIndex, 0, 0, pts, MediaCodecBufferFlags.EndOfStream);
             Drain(codec, info, samples, ref outputFormat, endOfStream: true);
 
-            return (outputFormat ?? throw new InvalidOperationException("Encoder produced no format"), samples);
+            return (outputFormat ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.EncoderNoFormat")), samples);
         }
         finally
         {
@@ -410,7 +410,7 @@ internal static class AndroidMp4Encoder
             codec.QueueInputBuffer(eosIndex, 0, 0, (long)offset * 1_000_000 / bytesPerSecond, MediaCodecBufferFlags.EndOfStream);
             Drain(codec, info, samples, ref outputFormat, endOfStream: true);
 
-            return (outputFormat ?? throw new InvalidOperationException("Audio encoder produced no format"), samples);
+            return (outputFormat ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Video.AudioEncoderNoFormat")), samples);
         }
         finally
         {
@@ -434,7 +434,7 @@ internal static class AndroidMp4Encoder
             // Free input buffers by collecting finished output
             Drain(codec, info, samples, ref outputFormat, endOfStream: false);
         }
-        throw new TimeoutException("Encoder accepts no input");
+        throw new TimeoutException(Lumio.Core.Localization.L.T("Video.EncoderNoInput"));
     }
 
     private static void Drain(MediaCodec codec, MediaCodec.BufferInfo info, List<Sample> samples, ref MediaFormat? outputFormat, bool endOfStream)

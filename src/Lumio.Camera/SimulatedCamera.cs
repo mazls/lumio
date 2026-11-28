@@ -20,7 +20,7 @@ public sealed class SimulatedCamera : ICameraService
     private Task? _loopTask;
     private CameraStatus _status;
 
-    public string DisplayName => "Simulierte Kamera";
+    public string DisplayName => Lumio.Core.Localization.L.T("Camera.Simulated");
 
     public CameraStatus Status
     {
@@ -142,7 +142,7 @@ internal static class TestPattern
 
         // "TESTKAMERA" pill
         using var labelFont = new SKFont(SKTypeface.FromFamilyName(null, SKFontStyle.Bold), height * 0.032f) { Subpixel = true };
-        const string Label = "TESTKAMERA";
+        var Label = Lumio.Core.Localization.L.T("Camera.TestCameraBadge");
         var labelWidth = labelFont.MeasureText(Label);
         var pillHeight = height * 0.056f;
         var pill = SKRect.Create(width / 2f - labelWidth / 2f - pillHeight * 0.6f, height * 0.725f, labelWidth + pillHeight * 1.2f, pillHeight);

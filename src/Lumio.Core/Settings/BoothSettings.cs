@@ -35,7 +35,7 @@ public sealed class BoothSettings
     public const int MinVideoDuration = 5;
     public const int MaxVideoDuration = 120;
 
-    public string EventName { get; set; } = "Mein Event";
+    public string EventName { get; set; } = Lumio.Core.Localization.L.T("Settings.DefaultEventName");
 
     /// <summary>
     /// Day the current event began (yyyy-MM-dd), fixed with its first saved file. All files of the event go into
@@ -58,6 +58,9 @@ public sealed class BoothSettings
 
     /// <summary>The private default of older Android versions of Lumio (moved to <see cref="DefaultOutputRoot"/>).</summary>
     public static string PrivateOutputRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Lumio");
+
+    /// <summary>UI language code ("de", "en", a custom translation) or "auto" for the system language.</summary>
+    public string Language { get; set; } = Lumio.Core.Localization.Localizer.Auto;
 
     public int CountdownSeconds { get; set; } = 3;
 
@@ -150,7 +153,7 @@ public sealed class BoothSettings
 
         BeautyFilterStrength = Math.Clamp(BeautyFilterStrength, 0, 3);
         if (string.IsNullOrWhiteSpace(EventName))
-            EventName = "Mein Event";
+            EventName = Lumio.Core.Localization.L.T("Settings.DefaultEventName");
 
         if (string.IsNullOrWhiteSpace(OutputRoot))
             OutputRoot = DefaultOutputRoot;

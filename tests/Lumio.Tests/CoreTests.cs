@@ -1,4 +1,5 @@
 using Lumio.Core.Camera;
+using Lumio.Core.Localization;
 using Lumio.Core.Session;
 using Lumio.Core.Settings;
 using Lumio.Core.Storage;
@@ -24,7 +25,7 @@ public class BoothSettingsTests
 
         Assert.Equal(BoothSettings.MinCountdown, settings.CountdownSeconds);
         Assert.Equal(BoothSettings.MaxReview, settings.ReviewSeconds);
-        Assert.Equal("Mein Event", settings.EventName);
+        Assert.Equal(L.T("Settings.DefaultEventName"), settings.EventName);
         Assert.Equal("1234", settings.AdminPin);
     }
 
@@ -93,7 +94,7 @@ public class SettingsStoreTests : IDisposable
         var loaded = store.Load();
 
         Assert.NotNull(loaded);
-        Assert.Equal("Mein Event", loaded.EventName);
+        Assert.Equal(L.T("Settings.DefaultEventName"), loaded.EventName);
         Assert.True(File.Exists(_tempFile + ".corrupt"));
     }
 }

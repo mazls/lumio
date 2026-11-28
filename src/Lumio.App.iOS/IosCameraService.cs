@@ -37,7 +37,7 @@ internal sealed class IosCameraService : ICameraService
 
     public IosCameraService(BoothSettings settings) => _settings = settings;
 
-    public string DisplayName { get; private set; } = "iPad-Kamera";
+    public string DisplayName { get; private set; } = Lumio.Core.Localization.L.T("Ios.CameraDefaultName");
 
     public CameraStatus Status
     {
@@ -83,8 +83,8 @@ internal sealed class IosCameraService : ICameraService
 
     private static string PlainName(AVCaptureDevice device) =>
         IsExternal(device) ? $"{device.LocalizedName} (USB)"
-        : device.Position == AVCaptureDevicePosition.Front ? "iPad Frontkamera (Selfie)"
-        : "iPad Hauptkamera (Rückseite)";
+        : device.Position == AVCaptureDevicePosition.Front ? Lumio.Core.Localization.L.T("Ios.FrontName")
+        : Lumio.Core.Localization.L.T("Ios.BackName");
 
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
     {
@@ -95,14 +95,14 @@ internal sealed class IosCameraService : ICameraService
         if (!await AVCaptureDevice.RequestAccessForMediaTypeAsync(AVAuthorizationMediaType.Video).ConfigureAwait(false))
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Kamera-Zugriff verweigert. Bitte in Einstellungen > Lumio > Kamera erlauben.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ios.CameraDenied"));
         }
 
         var device = SelectDevice();
         if (device is null)
         {
             Status = CameraStatus.Error;
-            throw new CameraException("Keine Kamera auf dem iPad gefunden.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Ios.NoCamera"));
         }
 
         try
@@ -115,7 +115,7 @@ internal sealed class IosCameraService : ICameraService
 
             var input = AVCaptureDeviceInput.FromDevice(device, out var error);
             if (input is null || !session.CanAddInput(input))
-                throw new CameraException($"Kamera konnte nicht geöffnet werden: {error?.LocalizedDescription}");
+                throw new CameraException(Lumio.Core.Localization.L.F("Ios.OpenFailed", error?.LocalizedDescription));
             session.AddInput(input);
 
             var output = new AVCaptureVideoDataOutput
@@ -126,7 +126,7 @@ internal sealed class IosCameraService : ICameraService
             _delegate = new FrameDelegate(this);
             output.SetSampleBufferDelegate(_delegate, _queue);
             if (!session.CanAddOutput(output))
-                throw new CameraException("Kamerabild kann nicht gelesen werden.");
+                throw new CameraException(Lumio.Core.Localization.L.T("Ios.FrameUnreadable"));
             session.AddOutput(output);
             session.CommitConfiguration();
 
@@ -144,7 +144,7 @@ internal sealed class IosCameraService : ICameraService
         catch (Exception ex) when (ex is not CameraException)
         {
             Status = CameraStatus.Error;
-            throw new CameraException($"Fehler beim Öffnen der iPad-Kamera: {ex.Message}", ex);
+            throw new CameraException(Lumio.Core.Localization.L.F("Ios.OpenError", ex.Message), ex);
         }
     }
 
@@ -254,7 +254,7 @@ internal sealed class IosCameraService : ICameraService
     public async Task<CapturedPhoto> CapturePhotoAsync(CancellationToken cancellationToken = default)
     {
         if (Status != CameraStatus.Connected)
-            throw new CameraException("Kamera ist nicht bereit für die Fotoaufnahme.");
+            throw new CameraException(Lumio.Core.Localization.L.T("Camera.NotReadyForPhoto"));
 
         // Wait briefly for a first frame right after connecting
         for (var i = 0; i < 40 && _latestPixels is null; i++)
@@ -270,7 +270,7 @@ internal sealed class IosCameraService : ICameraService
             stride = _latestStride;
         }
         if (pixels is null)
-            throw new TimeoutException("Foto-Auslösung: Kein Kamerabild verfügbar.");
+            throw new TimeoutException(Lumio.Core.Localization.L.T("Camera.NoFrameForPhoto"));
 
         return await Task.Run(() =>
         {

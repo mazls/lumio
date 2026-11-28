@@ -10,6 +10,7 @@ using Lumio.App.Services;
 using Lumio.App.Views;
 using Lumio.Camera;
 using Lumio.Core.Camera;
+using Lumio.Core.Localization;
 using Lumio.Core.Session;
 using Lumio.Core.Settings;
 using Lumio.Core.Storage;
@@ -92,6 +93,7 @@ public partial class MainWindow : Window
     {
         UpdateCornerGalleryThumbnail();
         UpdateChecker.UpdateAvailable += release => Dispatcher.InvokeAsync(() => ShowUpdateBanner(release));
+        Localizer.Instance.LanguageChanged += (_, _) => Dispatcher.InvokeAsync(OnLanguageChanged);
         ShowUpdateBanner(UpdateChecker.AvailableUpdate);
         UpdateChecker.StartPeriodicCheck();
 
@@ -122,7 +124,7 @@ public partial class MainWindow : Window
             }
 
             CameraStatusIndicator.Fill = (Brush)FindResource("WarningBrush");
-            CameraStatusText.Text = isReconnect ? "Kamera neu verbinden..." : "Kamera verbindet...";
+            CameraStatusText.Text = isReconnect ? L.T("Status.Reconnect") : L.T("Status.ConnectingShort");
 
             _activeCamera = await _cameraManager.GetCameraAsync(_settingsService.Current);
             _activeCamera.FrameReady += OnCameraFrameReady;
@@ -144,7 +146,7 @@ public partial class MainWindow : Window
             if (_cameraManager.FallbackReason is not null)
             {
                 CameraStatusIndicator.Fill = (Brush)FindResource("AccentOrangeBrush");
-                CameraStatusText.Text = "Kamera-Hinweis (Klick)";
+                CameraStatusText.Text = L.T("Status.CameraNotice");
                 CameraStatusText.ToolTip = _cameraManager.FallbackReason;
             }
             else
@@ -157,11 +159,11 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             CameraStatusIndicator.Fill = (Brush)FindResource("DangerBrush");
-            CameraStatusText.Text = "Kamera getrennt";
+            CameraStatusText.Text = L.T("Status.DisconnectedShort");
 
             if (!isReconnect)
             {
-                MessageBox.Show(this, $"Kamera-Initialisierung fehlgeschlagen:\n{ex.Message}", "Fehler", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, L.F("Error.CameraInitFailed", ex.Message), L.T("Common.Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
     }
@@ -179,7 +181,7 @@ public partial class MainWindow : Window
             {
                 if (_lastFrameReceivedTime != DateTime.MinValue && (DateTime.UtcNow - _lastFrameReceivedTime) > TimeSpan.FromSeconds(12))
                 {
-                    TriggerAutoReconnect("Keine Kamerabilder empfangen");
+                    TriggerAutoReconnect(L.T("Reconnect.NoFrames"));
                 }
             }
         };
@@ -203,8 +205,8 @@ public partial class MainWindow : Window
         Dispatcher.InvokeAsync(() =>
         {
             CameraStatusIndicator.Fill = (Brush)FindResource("AccentOrangeBrush");
-            CameraStatusText.Text = "Kamera neu verbinden...";
-            CameraStatusText.ToolTip = $"Verbindung wird wiederhergestellt: {reason}";
+            CameraStatusText.Text = L.T("Status.Reconnect");
+            CameraStatusText.ToolTip = L.F("Status.ReconnectReason", reason);
         });
 
         _ = Task.Run(async () =>
@@ -317,18 +319,18 @@ public partial class MainWindow : Window
             {
                 case CameraStatus.Connected:
                     CameraStatusIndicator.Fill = (Brush)FindResource("SuccessBrush");
-                    CameraStatusText.Text = _activeCamera?.DisplayName ?? "Verbunden";
+                    CameraStatusText.Text = _activeCamera?.DisplayName ?? L.T("Status.Connected");
                     break;
                 case CameraStatus.Connecting:
                     CameraStatusIndicator.Fill = (Brush)FindResource("WarningBrush");
-                    CameraStatusText.Text = "Verbinde...";
+                    CameraStatusText.Text = L.T("Status.ConnectingDots");
                     break;
                 case CameraStatus.Error:
                 case CameraStatus.Disconnected:
                 default:
                     CameraStatusIndicator.Fill = (Brush)FindResource("AccentOrangeBrush");
-                    CameraStatusText.Text = "Kamera getrennt (Verbinde neu...)";
-                    TriggerAutoReconnect("Kamera meldete Status " + status);
+                    CameraStatusText.Text = L.T("Status.Reconnecting");
+                    TriggerAutoReconnect(L.F("Reconnect.Status", status));
                     break;
             }
         });
@@ -421,33 +423,33 @@ public partial class MainWindow : Window
         {
             case BoothMode.SinglePhoto:
                 StartButtonIcon.Text = "📸";
-                StartButtonLabel.Text = "FOTO STARTEN";
-                StartSubtitleText.Text = "Tippe auf den Button, um den Countdown zu starten";
+                StartButtonLabel.Text = L.T("Start.Photo");
+                StartSubtitleText.Text = L.T("Main.StartHint");
                 break;
             case BoothMode.CollageQuad:
                 StartButtonIcon.Text = "🖼️";
-                StartButtonLabel.Text = "4ER COLLAGE STARTEN";
-                StartSubtitleText.Text = "Aufnahme startet 4 Fotos mit Countdown für den Ausdruck";
+                StartButtonLabel.Text = L.T("Start.QuadWin");
+                StartSubtitleText.Text = L.T("Start.HintQuad");
                 break;
             case BoothMode.CollageStrip:
                 StartButtonIcon.Text = "🎞️";
-                StartButtonLabel.Text = "DOPPELSTREIFEN STARTEN";
-                StartSubtitleText.Text = "Aufnahme startet 3 Fotos für den Selphy Doppelstreifen";
+                StartButtonLabel.Text = L.T("Start.StripWin");
+                StartSubtitleText.Text = L.T("Start.HintStrip");
                 break;
             case BoothMode.Gif:
                 StartButtonIcon.Text = "🎬";
-                StartButtonLabel.Text = "GIF STARTEN";
-                StartSubtitleText.Text = "4 Posen mit Countdown werden zu einem animierten Mini-Clip";
+                StartButtonLabel.Text = L.T("Start.Gif");
+                StartSubtitleText.Text = L.T("Start.HintGif");
                 break;
             case BoothMode.Boomerang:
                 StartButtonIcon.Text = "⚡";
-                StartButtonLabel.Text = "BOOMERANG STARTEN";
-                StartSubtitleText.Text = "Kurze Action-Bewegung vor & zurück in Dauerschleife";
+                StartButtonLabel.Text = L.T("Start.Boomerang");
+                StartSubtitleText.Text = L.T("Start.HintBoomerang");
                 break;
             case BoothMode.VideoMessage:
                 StartButtonIcon.Text = "📹";
-                StartButtonLabel.Text = "BOTSCHAFT STARTEN";
-                StartSubtitleText.Text = "Nimm eine persönliche Videobotschaft fürs Gästebuch auf";
+                StartButtonLabel.Text = L.T("Start.Video");
+                StartSubtitleText.Text = L.T("Start.HintVideo");
                 break;
         }
     }
@@ -493,7 +495,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Aufnahme fehlgeschlagen:\n{ex.Message}", "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.F("Error.CaptureFailed", ex.Message), L.T("Common.Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             ReturnToIdle();
         }
         finally
@@ -512,7 +514,7 @@ public partial class MainWindow : Window
         for (var r = _settingsService.Current.CountdownSeconds; r > 0; r--)
         {
             CountdownNumberText.Text = r.ToString();
-            CountdownStatusText.Text = r == 1 ? "Bereit machen für deine Botschaft!" : "Videobotschaft startet gleich...";
+            CountdownStatusText.Text = r == 1 ? L.T("Video.GetReady") : L.T("Video.StartingSoon");
             await Task.Delay(1000);
         }
 
@@ -551,7 +553,7 @@ public partial class MainWindow : Window
         VideoRecordingOverlayGrid.Visibility = Visibility.Collapsed;
         CountdownOverlayGrid.Visibility = Visibility.Visible;
         CountdownNumberText.Text = "⏳";
-        CountdownStatusText.Text = "Videobotschaft wird gespeichert...";
+        CountdownStatusText.Text = L.T("Video.Saving");
 
         var result = await recorder.StopRecordingAsync();
 
@@ -578,13 +580,13 @@ public partial class MainWindow : Window
         for (var r = _settingsService.Current.CountdownSeconds; r > 0; r--)
         {
             CountdownNumberText.Text = r.ToString();
-            CountdownStatusText.Text = r == 1 ? "Bereit machen!" : "Gleich geht's los...";
+            CountdownStatusText.Text = r == 1 ? L.T("Boomerang.GetReadyShort") : L.T("Boomerang.StartingSoon");
             await Task.Delay(1000);
         }
 
         // 2. Action Burst Capture
         CountdownNumberText.Text = "⚡";
-        CountdownStatusText.Text = "AUFNAHME LÄUFT! JETZT BEWEGEN!";
+        CountdownStatusText.Text = L.T("Boomerang.MoveNow");
         TriggerFlash();
 
         var burstFrames = new List<LiveViewFrame>();
@@ -628,7 +630,7 @@ public partial class MainWindow : Window
         }
 
         CountdownNumberText.Text = "⏳";
-        CountdownStatusText.Text = "Boomerang wird berechnet...";
+        CountdownStatusText.Text = L.T("Boomerang.Processing");
 
         var overlay = $"{_settingsService.Current.EventName} · {DateTime.Now:yyyy}";
         var gifBytes = await Task.Run(() => GifEncoder.EncodeBoomerang(burstFrames, frameDelayMs: 90, overlayText: overlay));
@@ -647,18 +649,18 @@ public partial class MainWindow : Window
         for (var shotIndex = 1; shotIndex <= gifShotsCount; shotIndex++)
         {
             MultiShotStepText.Visibility = Visibility.Visible;
-            MultiShotStepText.Text = $"Pose {shotIndex} von {gifShotsCount}";
+            MultiShotStepText.Text = L.F("Gif.PoseOf", shotIndex, gifShotsCount);
 
             var countdownSec = shotIndex == 1 ? _settingsService.Current.CountdownSeconds : 2;
             for (var r = countdownSec; r > 0; r--)
             {
                 CountdownNumberText.Text = r.ToString();
-                CountdownStatusText.Text = r == 1 ? "Pose halten & lächeln!" : $"Pose {shotIndex}!";
+                CountdownStatusText.Text = r == 1 ? L.T("Gif.Hold") : L.F("Gif.Pose", shotIndex);
                 await Task.Delay(1000);
             }
 
             CountdownNumberText.Text = "📸";
-            CountdownStatusText.Text = "Bitte stillhalten!";
+            CountdownStatusText.Text = L.T("Capture.HoldStill");
             TriggerFlash();
 
             var photo = await _activeCamera!.CapturePhotoAsync();
@@ -679,7 +681,7 @@ public partial class MainWindow : Window
 
                 SeriesPreviewBorder.Visibility = Visibility.Visible;
                 CountdownNumberBorder.Visibility = Visibility.Collapsed;
-                CountdownStatusText.Text = $"Super! Nächste Pose startet in 2s...";
+                CountdownStatusText.Text = L.T("Gif.NextPoseIn2");
                 await Task.Delay(1500);
 
                 SeriesPreviewBorder.Visibility = Visibility.Collapsed;
@@ -688,7 +690,7 @@ public partial class MainWindow : Window
         }
 
         CountdownNumberText.Text = "🎬";
-        CountdownStatusText.Text = "GIF wird generiert...";
+        CountdownStatusText.Text = L.T("Gif.Processing");
 
         var overlay = $"{_settingsService.Current.EventName} · {DateTime.Now:yyyy}";
         var gifBytes = await Task.Run(() => GifEncoder.EncodeFromJpegs(capturedPhotos, frameDelayMs: 250, overlayText: overlay));
@@ -710,7 +712,7 @@ public partial class MainWindow : Window
             if (totalShots > 1)
             {
                 MultiShotStepText.Visibility = Visibility.Visible;
-                MultiShotStepText.Text = $"Foto {shotIndex} von {totalShots}";
+                MultiShotStepText.Text = L.F("Capture.PhotoOf", shotIndex, totalShots);
             }
             else
             {
@@ -723,16 +725,16 @@ public partial class MainWindow : Window
                 {
                     case CaptureStage.Countdown:
                         CountdownNumberText.Text = p.SecondsRemaining.ToString();
-                        CountdownStatusText.Text = p.SecondsRemaining == 1 ? "Lächeln!" : "Bereit machen...";
+                        CountdownStatusText.Text = p.SecondsRemaining == 1 ? L.T("Capture.Smile") : L.T("Capture.GetReady");
                         break;
                     case CaptureStage.Capturing:
                         CountdownNumberText.Text = "📸";
-                        CountdownStatusText.Text = "Bitte stillhalten!";
+                        CountdownStatusText.Text = L.T("Capture.HoldStill");
                         TriggerFlash();
                         break;
                     case CaptureStage.Saving:
                         CountdownNumberText.Text = "⏳";
-                        CountdownStatusText.Text = "Foto wird verarbeitet...";
+                        CountdownStatusText.Text = L.T("Capture.ProcessingShort");
                         break;
                 }
             });
@@ -761,7 +763,7 @@ public partial class MainWindow : Window
                 var pauseSeconds = _settingsService.Current.MultiShotPauseSeconds;
                 for (var p = pauseSeconds; p > 0; p--)
                 {
-                    CountdownStatusText.Text = $"Klasse! Foto {shotIndex + 1} startet in {p}s...";
+                    CountdownStatusText.Text = L.F("Capture.NextIn", shotIndex + 1, p);
                     await Task.Delay(1000);
                 }
 
@@ -772,14 +774,14 @@ public partial class MainWindow : Window
 
         // Render collage if multi-shot
         CountdownNumberText.Text = "🎨";
-        CountdownStatusText.Text = "Foto wird aufbereitet...";
+        CountdownStatusText.Text = L.T("Capture.Processing");
 
         var settings = _settingsService.Current;
         var formattedEvent = PhotoBrandingHelper.FormatEventText(settings.EventName, settings.EventTextFormat);
         var metadata = new Dictionary<string, string>
         {
             ["EventName"] = formattedEvent,
-            ["Date"] = settings.EventTextFormat == "EventAndDate" ? DateTime.Now.ToString("dd.MM.yyyy") : string.Empty,
+            ["Date"] = settings.EventTextFormat == "EventAndDate" ? DateTime.Now.ToString(L.T("Format.Date")) : string.Empty,
             ["Year"] = DateTime.Now.Year.ToString(),
         };
 
@@ -849,13 +851,13 @@ public partial class MainWindow : Window
                 ReviewImageControl.Source = bitmap;
             }
             PrintButton.Visibility = Visibility.Collapsed;
-            ReviewStatusTitleText.Text = "📹 VIDEOBOTSCHAFT GESPEICHERT!";
+            ReviewStatusTitleText.Text = L.T("Review.VideoSaved");
         }
         else if (isGif)
         {
             _reviewGifPlayer.Play(filePath);
             PrintButton.Visibility = Visibility.Collapsed;
-            ReviewStatusTitleText.Text = isBoomerang ? "⚡ BOOMERANG GESPEICHERT!" : "🎬 GIF GESPEICHERT!";
+            ReviewStatusTitleText.Text = isBoomerang ? L.T("Review.BoomerangSaved") : L.T("Review.GifSaved");
         }
         else
         {
@@ -873,7 +875,7 @@ public partial class MainWindow : Window
 
             ReviewImageControl.Source = bitmap;
             PrintButton.Visibility = Visibility.Visible;
-            ReviewStatusTitleText.Text = "FOTO GESPEICHERT!";
+            ReviewStatusTitleText.Text = L.T("Review.Saved");
         }
 
         ReviewGrid.Visibility = Visibility.Visible;
@@ -1034,7 +1036,7 @@ public partial class MainWindow : Window
 
     private void UpdateReviewTimerText()
     {
-        ReviewTimerText.Text = $"Zurück in {_reviewSecondsLeft}s";
+        ReviewTimerText.Text = L.F("Review.BackInSeconds", _reviewSecondsLeft);
     }
 
     private void OnDoneReviewClick(object sender, RoutedEventArgs e)
@@ -1054,22 +1056,22 @@ public partial class MainWindow : Window
             return;
 
         PrintButton.IsEnabled = false;
-        PrintButtonLabelText.Text = "Druckt...";
+        PrintButtonLabelText.Text = L.T("Print.Printing");
         PrintStatusFeedbackText.Visibility = Visibility.Visible;
-        PrintStatusFeedbackText.Text = "Druckauftrag wird an den Selphy gesendet...";
+        PrintStatusFeedbackText.Text = L.T("Print.SendingSelphy");
 
         try
         {
             var printer = _settingsService.Current.SelectedPrinter;
             await _printService.PrintPhotoAsync(_lastResultJpeg, printer, copies: 1, borderless: _settingsService.Current.BorderlessPrint);
 
-            PrintStatusFeedbackText.Text = "✅ Foto erfolgreich an den Drucker gesendet!";
-            PrintButtonLabelText.Text = "Gedruckt ✓";
+            PrintStatusFeedbackText.Text = L.T("Print.SentPrinter");
+            PrintButtonLabelText.Text = L.T("Print.Printed");
         }
         catch (Exception ex)
         {
-            PrintStatusFeedbackText.Text = $"Druckfehler: {ex.Message}";
-            PrintButtonLabelText.Text = "Drucken";
+            PrintStatusFeedbackText.Text = L.F("Print.Error", ex.Message);
+            PrintButtonLabelText.Text = L.T("Review.Print");
             PrintButton.IsEnabled = true;
         }
     }
@@ -1090,7 +1092,7 @@ public partial class MainWindow : Window
 
         MultiShotStepText.Visibility = Visibility.Collapsed;
         CountdownNumberText.Text = "📷";
-        CountdownStatusText.Text = "Kamera wird vorbereitet...";
+        CountdownStatusText.Text = L.T("Capture.Preparing");
 
         _firstLiveViewFrame = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _lastFrameReceivedTime = DateTime.UtcNow;
@@ -1178,11 +1180,21 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>XAML texts follow the language by binding; texts set in code are set again here.</summary>
+    private void OnLanguageChanged()
+    {
+        UpdateModeSelectorButtons();
+        UpdateCornerGalleryThumbnail();
+        ShowUpdateBanner(UpdateChecker.AvailableUpdate);
+        if (_activeCamera is { Status: CameraStatus.Connected } camera)
+            CameraStatusText.Text = camera.DisplayName;
+    }
+
     private void ShowUpdateBanner(ReleaseInfo? release)
     {
         UpdateBanner.Visibility = release is not null && !UpdateChecker.IsDismissed(release) ? Visibility.Visible : Visibility.Collapsed;
         if (release is not null)
-            UpdateBannerText.Text = $"✨ Lumio {release.DisplayVersion} ist verfügbar – Details im Admin-Menü";
+            UpdateBannerText.Text = L.F("Update.AvailableVersionIcon", release.DisplayVersion);
     }
 
     private void OnDismissUpdateClick(object sender, RoutedEventArgs e)
@@ -1241,7 +1253,7 @@ public partial class MainWindow : Window
         VideoRecordingOverlayGrid.Visibility = Visibility.Collapsed;
         IdleOverlayGrid.Visibility = Visibility.Visible;
         PrintButton.IsEnabled = true;
-        PrintButtonLabelText.Text = "Drucken";
+        PrintButtonLabelText.Text = L.T("Review.Print");
         PrintStatusFeedbackText.Visibility = Visibility.Collapsed;
         UpdateCornerGalleryThumbnail();
     }
@@ -1284,7 +1296,7 @@ public partial class MainWindow : Window
                 CornerThumbnailImage.Source = bmp;
             }
 
-            GalleryCountText.Text = $"{photos.Count} Element{(photos.Count == 1 ? "" : "e")}";
+            GalleryCountText.Text = photos.Count == 1 ? L.T("Gallery.ItemsOne") : L.F("Gallery.ItemsMany", photos.Count);
             CornerGalleryBorder.Visibility = Visibility.Visible;
         }
         catch
@@ -1324,13 +1336,13 @@ public partial class MainWindow : Window
                 GalleryVideoPlayer.Visibility = Visibility.Visible;
                 GalleryVideoPlayer.Play();
                 GalleryPrintButton.IsEnabled = false;
-                GalleryPrintButtonLabel.Text = "🎥 Videobotschaft";
+                GalleryPrintButtonLabel.Text = L.T("Gallery.VideoLabel");
             }
             else if (isGif)
             {
                 _galleryGifPlayer.Play(path);
                 GalleryPrintButton.IsEnabled = false;
-                GalleryPrintButtonLabel.Text = "🎬 Animiertes GIF";
+                GalleryPrintButtonLabel.Text = L.T("Gallery.GifLabel");
             }
             else
             {
@@ -1345,16 +1357,16 @@ public partial class MainWindow : Window
 
                 GalleryMainImage.Source = bmp;
                 GalleryPrintButton.IsEnabled = true;
-                GalleryPrintButtonLabel.Text = "Foto drucken (Selphy)";
+                GalleryPrintButtonLabel.Text = L.T("Gallery.PrintSelphy");
             }
 
-            GalleryIndexTitleText.Text = $"{(isVideo ? "Video" : isGif ? "Animation" : "Foto")} {index + 1} von {_galleryPhotos.Count}";
+            GalleryIndexTitleText.Text = L.F(isVideo ? "Gallery.ItemVideo" : isGif ? "Gallery.ItemAnimation" : "Gallery.ItemPhoto", index + 1, _galleryPhotos.Count);
             GalleryPhotoInfoText.Text = Path.GetFileName(path);
             GalleryPrintStatusText.Visibility = Visibility.Collapsed;
         }
         catch (Exception ex)
         {
-            GalleryPhotoInfoText.Text = $"Fehler beim Laden: {ex.Message}";
+            GalleryPhotoInfoText.Text = L.F("Gallery.LoadError", ex.Message);
         }
     }
 
@@ -1381,9 +1393,9 @@ public partial class MainWindow : Window
 
         var pinDialog = new AdminPinDialog(
             _settingsService.Current.EffectiveDeletePin,
-            title: "Löschen",
-            subtitle: $"PIN eingeben, um {Path.GetFileName(file)} zu löschen",
-            hint: "Lösch-PIN – ohne eigene Lösch-PIN gilt die Admin-PIN")
+            title: L.T("Gallery.Delete"),
+            subtitle: L.F("Gallery.DeleteSubtitle", Path.GetFileName(file)),
+            hint: L.T("Gallery.DeletePinHint"))
         {
             Owner = this,
         };
@@ -1402,7 +1414,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             DisplayGalleryPhoto(_galleryCurrentIndex);
-            GalleryPrintStatusText.Text = $"Löschen fehlgeschlagen: {ex.Message}";
+            GalleryPrintStatusText.Text = L.F("Gallery.DeleteFailed", ex.Message);
             GalleryPrintStatusText.Visibility = Visibility.Visible;
             return;
         }
@@ -1417,7 +1429,7 @@ public partial class MainWindow : Window
 
         _galleryCurrentIndex = Math.Min(_galleryCurrentIndex, _galleryPhotos.Count - 1);
         DisplayGalleryPhoto(_galleryCurrentIndex);
-        GalleryPrintStatusText.Text = $"🗑️ {Path.GetFileName(file)} gelöscht";
+        GalleryPrintStatusText.Text = L.F("Gallery.DeletedIcon", Path.GetFileName(file));
         GalleryPrintStatusText.Visibility = Visibility.Visible;
     }
 
@@ -1455,14 +1467,14 @@ public partial class MainWindow : Window
         if (path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase))
         {
             GalleryPrintStatusText.Visibility = Visibility.Visible;
-            GalleryPrintStatusText.Text = "ℹ️ Animierte GIFs können nicht auf Papier gedruckt werden.";
+            GalleryPrintStatusText.Text = L.T("Gallery.GifNoPrintPaper");
             return;
         }
 
         GalleryPrintButton.IsEnabled = false;
-        GalleryPrintButtonLabel.Text = "Druckt...";
+        GalleryPrintButtonLabel.Text = L.T("Print.Printing");
         GalleryPrintStatusText.Visibility = Visibility.Visible;
-        GalleryPrintStatusText.Text = "Druckauftrag wird an den Selphy gesendet...";
+        GalleryPrintStatusText.Text = L.T("Print.SendingSelphy");
 
         try
         {
@@ -1470,13 +1482,13 @@ public partial class MainWindow : Window
             var printer = _settingsService.Current.SelectedPrinter;
             await _printService.PrintPhotoAsync(bytes, printer, copies: 1, borderless: _settingsService.Current.BorderlessPrint);
 
-            GalleryPrintStatusText.Text = "✅ Foto erfolgreich an den Selphy gesendet!";
-            GalleryPrintButtonLabel.Text = "Gedruckt ✓";
+            GalleryPrintStatusText.Text = L.T("Print.SentSelphyOk");
+            GalleryPrintButtonLabel.Text = L.T("Print.Printed");
         }
         catch (Exception ex)
         {
-            GalleryPrintStatusText.Text = $"Druckfehler: {ex.Message}";
-            GalleryPrintButtonLabel.Text = "Foto drucken (Selphy)";
+            GalleryPrintStatusText.Text = L.F("Print.Error", ex.Message);
+            GalleryPrintButtonLabel.Text = L.T("Gallery.PrintSelphy");
             GalleryPrintButton.IsEnabled = true;
         }
     }
@@ -1485,11 +1497,11 @@ public partial class MainWindow : Window
     {
         if (_cameraManager.FallbackReason is not null)
         {
-            MessageBox.Show(this, _cameraManager.FallbackReason, "Kamera-Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, _cameraManager.FallbackReason, L.T("Camera.InfoTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
         else if (_activeCamera is not null)
         {
-            MessageBox.Show(this, $"Aktive Kamera: {_activeCamera.DisplayName}\nStatus: {_activeCamera.Status}", "Kamera-Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, L.F("Camera.InfoText", _activeCamera.DisplayName, _activeCamera.Status), L.T("Camera.InfoTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 

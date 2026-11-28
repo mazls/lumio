@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Lumio.Camera;
 using Lumio.Core.Camera;
+using Lumio.Core.Localization;
 using Lumio.Core.Settings;
 using Lumio.Core.Storage;
 using Lumio.Core.Updates;
@@ -26,6 +27,12 @@ public sealed record PrinterOptionItem(string DisplayName, string Name)
 }
 
 public sealed record TemplateOptionItem(string DisplayName, string Id)
+{
+    public override string ToString() => DisplayName;
+}
+
+/// <summary>Entry of the language list; <see cref="Code"/> is stored ("auto" = system language).</summary>
+public sealed record LanguageOptionItem(string DisplayName, string Code, LanguageInfo? Language)
 {
     public override string ToString() => DisplayName;
 }
@@ -83,8 +90,8 @@ public partial class AdminDashboardDialog : Window
         // 1. Instant camera options
         var initialCams = new List<CameraOptionItem>
         {
-            new("📸 Integrierte Testkamera (Simulation)", CameraBackend.Simulated, null),
-            new("📷 DSLR / Systemkamera (Nikon D5600, Z 50 II, Canon via USB)", CameraBackend.Dslr, null),
+            new(L.T("Camera.TestCamera"), CameraBackend.Simulated, null),
+            new(L.T("Camera.DslrOptionWindows"), CameraBackend.Dslr, null),
         };
         CameraSelectionComboBox.ItemsSource = initialCams;
         CameraSelectionComboBox.SelectedItem = _settingsService.Current.CameraBackend == CameraBackend.Simulated
@@ -95,12 +102,12 @@ public partial class AdminDashboardDialog : Window
         var currentPrinter = _settingsService.Current.SelectedPrinter;
         var initialPrinterText = !string.IsNullOrWhiteSpace(currentPrinter)
             ? $"🖨️ {currentPrinter}"
-            : "🖨️ Drucker werden gesucht...";
+            : L.T("Printer.Searching");
         PrinterSelectionComboBox.ItemsSource = new List<PrinterOptionItem> { new(initialPrinterText, currentPrinter ?? string.Empty) };
         PrinterSelectionComboBox.SelectedIndex = 0;
 
         // 3. Instant USB placeholder
-        UsbDrivesComboBox.ItemsSource = new List<string> { "💾 USB-Laufwerke werden gesucht..." };
+        UsbDrivesComboBox.ItemsSource = new List<string> { L.T("Admin.UsbSearching") };
         UsbDrivesComboBox.SelectedIndex = 0;
     }
 
@@ -166,6 +173,7 @@ public partial class AdminDashboardDialog : Window
         GuestLooksCheckBox.IsChecked = current.GuestLooksEnabled;
         BeautyFilterComboBox.ItemsSource = BeautyFilterLevels;
         BeautyFilterComboBox.SelectedIndex = Math.Clamp(current.BeautyFilterStrength, 0, BeautyFilterLevels.Length - 1);
+        PopulateLanguageOptions(current.Language);
         AdminPinTextBox.Text = current.AdminPin;
         DeletePinTextBox.Text = current.DeletePin ?? string.Empty;
         AutoPrintCheckBox.IsChecked = current.AutoPrint;
@@ -180,8 +188,8 @@ public partial class AdminDashboardDialog : Window
             var webcams = await WebcamCamera.FindDevicesAsync();
             var options = new List<CameraOptionItem>
             {
-                new("📸 Integrierte Testkamera (Simulation)", CameraBackend.Simulated, null),
-                new("📷 DSLR / Systemkamera (Nikon D5600, Z 50 II, Canon via USB)", CameraBackend.Dslr, null),
+                new(L.T("Camera.TestCamera"), CameraBackend.Simulated, null),
+                new(L.T("Camera.DslrOptionWindows"), CameraBackend.Dslr, null),
             };
 
             foreach (var cam in webcams)
@@ -231,11 +239,11 @@ public partial class AdminDashboardDialog : Window
             matching ??= options.FirstOrDefault();
 
             CameraSelectionComboBox.SelectedItem = matching;
-            CameraDetectionStatusText.Text = $"{options.Count - 1} Kamera-Quelle(n) verfügbar (Auto-Scan aktiv)";
+            CameraDetectionStatusText.Text = L.F("Admin.CameraSourcesCount", options.Count - 1);
         }
         catch (Exception ex)
         {
-            CameraDetectionStatusText.Text = $"Kamera-Erkennung: {ex.Message}";
+            CameraDetectionStatusText.Text = L.F("Admin.CameraDetectionError", ex.Message);
         }
     }
 
@@ -265,14 +273,14 @@ public partial class AdminDashboardDialog : Window
 
             foreach (var p in installed)
             {
-                var label = p.IsSelphy ? $"🖨️ {p.Name} (Canon Selphy)" : $"🖨️ {p.Name}";
-                if (p.IsDefault) label += " [Standard]";
+                var label = p.IsSelphy ? $"🖨️ {p.Name}{L.T("Printer.SelphySuffix")}" : $"🖨️ {p.Name}";
+                if (p.IsDefault) label += L.T("Printer.DefaultSuffix");
                 options.Add(new PrinterOptionItem(label, p.Name));
             }
 
             if (options.Count == 0)
             {
-                options.Add(new PrinterOptionItem("⚠️ Kein Drucker in Windows installiert", string.Empty));
+                options.Add(new PrinterOptionItem(L.T("Printer.NoneInstalledWindows"), string.Empty));
             }
 
             var currentOptions = PrinterSelectionComboBox.ItemsSource as IReadOnlyList<PrinterOptionItem>
@@ -318,7 +326,7 @@ public partial class AdminDashboardDialog : Window
         try
         {
             var templates = _templateStore.GetAllTemplates();
-            var options = templates.Select(t => new TemplateOptionItem($"🎨 {t.Name} ({t.RequiredPhotosCount} Foto(s))", t.Id)).ToList();
+            var options = templates.Select(t => new TemplateOptionItem(L.F("Admin.TemplateOption", t.Name, t.RequiredPhotosCount), t.Id)).ToList();
 
             TemplateSelectionComboBox.ItemsSource = options;
 
@@ -338,20 +346,20 @@ public partial class AdminDashboardDialog : Window
     {
         var logoPositions = new List<LogoPositionOption>
         {
-            new("Unten rechts (Empfohlen)", "BottomRight"),
-            new("Unten links", "BottomLeft"),
-            new("Oben rechts", "TopRight"),
-            new("Oben links", "TopLeft"),
-            new("Deaktiviert (Kein Logo)", "None"),
+            new(L.T("Admin.LogoBottomRight"), "BottomRight"),
+            new(L.T("Admin.LogoBottomLeft"), "BottomLeft"),
+            new(L.T("Admin.LogoTopRight"), "TopRight"),
+            new(L.T("Admin.LogoTopLeft"), "TopLeft"),
+            new(L.T("Admin.LogoNone"), "None"),
         };
         LogoPositionComboBox.ItemsSource = logoPositions;
 
         var textFormats = new List<EventTextFormatOption>
         {
-            new("Event & Jahr (z.B. Mein Event – 2026)", "EventAndYear"),
-            new("Event & Datum (z.B. Mein Event • 17.10.2026)", "EventAndDate"),
-            new("Nur Event-Name (z.B. Mein Event)", "EventOnly"),
-            new("Kein Text auf Fotos", "None"),
+            new(L.T("Admin.TextEventYear"), "EventAndYear"),
+            new(L.T("Admin.TextEventDate"), "EventAndDate"),
+            new(L.T("Admin.TextEventOnly"), "EventOnly"),
+            new(L.T("Admin.TextNone"), "None"),
         };
         EventTextFormatComboBox.ItemsSource = textFormats;
 
@@ -401,14 +409,14 @@ public partial class AdminDashboardDialog : Window
 
                 UsbDrivesComboBox.SelectedItem = matched;
                 SelectUsbButton.IsEnabled = true;
-                UsbStatusText.Text = $"✅ {drives.Count} USB-Laufwerk(e) gefunden (Auto-Scan aktiv).";
+                UsbStatusText.Text = L.F("Admin.UsbFound", drives.Count);
             }
             else
             {
-                UsbDrivesComboBox.ItemsSource = new List<string> { "Kein USB-Laufwerk erkannt" };
+                UsbDrivesComboBox.ItemsSource = new List<string> { L.T("Admin.UsbNone") };
                 UsbDrivesComboBox.SelectedIndex = 0;
                 SelectUsbButton.IsEnabled = false;
-                UsbStatusText.Text = "💡 Schließe einen USB-Stick an, um Fotos & Videos direkt extern zu sichern (Auto-Scan aktiv).";
+                UsbStatusText.Text = L.T("Admin.UsbHint");
             }
         }
         catch (Exception ex)
@@ -431,7 +439,7 @@ public partial class AdminDashboardDialog : Window
             {
                 var successBrush = GetThemeBrush("SuccessBrush", System.Windows.Media.Brushes.LightGreen);
                 DigiCamStatusIndicator.Fill = successBrush;
-                DigiCamStatusText.Text = $"✅ {dslrDevices[0].Name} verbunden (Integrierter Treiber)";
+                DigiCamStatusText.Text = L.F("Admin.DslrConnected", dslrDevices[0].Name);
                 DigiCamStatusText.Foreground = successBrush;
                 return;
             }
@@ -440,7 +448,7 @@ public partial class AdminDashboardDialog : Window
 
         var mutedBrush = GetThemeBrush("TextMutedBrush", System.Windows.Media.Brushes.Gray);
         DigiCamStatusIndicator.Fill = mutedBrush;
-        DigiCamStatusText.Text = "ℹ️ Integrierter DSLR-Treiber bereit – bitte Nikon, Canon oder Sony per USB anschließen.";
+        DigiCamStatusText.Text = L.T("Admin.DslrDriverReady");
         DigiCamStatusText.Foreground = mutedBrush;
     }
 
@@ -454,7 +462,7 @@ public partial class AdminDashboardDialog : Window
         if (UsbDrivesComboBox.SelectedItem is UsbDriveInfo drive)
         {
             OutputFolderTextBox.Text = drive.RootPath;
-            UsbStatusText.Text = $"✅ Speicherort auf USB-Laufwerk '{drive.Name}' gesetzt!";
+            UsbStatusText.Text = L.F("Admin.UsbSelected", drive.Name);
         }
     }
 
@@ -462,7 +470,7 @@ public partial class AdminDashboardDialog : Window
     {
         var dialog = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Speicherordner für Fotos & Videos wählen",
+            Title = L.T("Admin.PickFolderTitle"),
             InitialDirectory = Directory.Exists(OutputFolderTextBox.Text) ? OutputFolderTextBox.Text : null,
         };
 
@@ -543,7 +551,7 @@ public partial class AdminDashboardDialog : Window
     {
         if (PrinterSelectionComboBox.SelectedItem is not PrinterOptionItem printerOption || string.IsNullOrEmpty(printerOption.Name))
         {
-            MessageBox.Show(this, "Bitte wähle zuerst einen Drucker aus.", "Drucken", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L.T("Print.SelectFirst"), L.T("Print.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -560,7 +568,7 @@ public partial class AdminDashboardDialog : Window
                 canvas.Clear(i % 2 == 0 ? new SKColor(30, 41, 59) : new SKColor(71, 85, 105));
                 using var font = new SKFont(SKTypeface.Default, 48);
                 using var paint = new SKPaint { Color = SKColors.White, IsAntialias = true };
-                canvas.DrawText($"Testfoto {i + 1}", 400, 420, SKTextAlign.Center, font, paint);
+                canvas.DrawText(L.F("Print.TestPhoto", i + 1), 400, 420, SKTextAlign.Center, font, paint);
                 using var img = SKImage.FromBitmap(bmp);
                 using var encoded = img.Encode(SKEncodedImageFormat.Jpeg, 90);
                 samplePhotos.Add(encoded.ToArray());
@@ -569,7 +577,7 @@ public partial class AdminDashboardDialog : Window
             var metadata = new Dictionary<string, string>
             {
                 ["EventName"] = EventNameTextBox.Text.Trim(),
-                ["Date"] = DateTime.Now.ToString("dd.MM.yyyy"),
+                ["Date"] = DateTime.Now.ToString(L.T("Format.Date")),
             };
 
             var renderer = new CollageRenderer();
@@ -578,16 +586,16 @@ public partial class AdminDashboardDialog : Window
             await _printService.PrintPhotoAsync(testJpeg, printerOption.Name, copies: 1, borderless: BorderlessPrintCheckBox.IsChecked ?? true);
 
             MessageBox.Show(this,
-                $"Testdruck erfolgreich an '{printerOption.Name}' gesendet!\n\nPrüfe deinen Drucker.",
-                "Druckauftrag gesendet",
+                L.F("Print.TestSent", printerOption.Name),
+                L.T("Print.JobSentTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this,
-                $"Testdruck fehlgeschlagen:\n{ex.Message}",
-                "Druckfehler",
+                L.F("Print.TestFailed", ex.Message),
+                L.T("Print.ErrorTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
@@ -629,6 +637,7 @@ public partial class AdminDashboardDialog : Window
             updated.VideoMessageDurationSeconds = vidDur;
 
         updated.MirrorLiveView = MirrorLiveViewCheckBox.IsChecked ?? false;
+        updated.Language = (LanguageComboBox.SelectedItem as LanguageOptionItem)?.Code ?? Localizer.Auto;
         updated.LiveViewOnlyDuringCapture = LiveViewPowerSavingCheckBox.IsChecked ?? true;
         updated.GuestLooksEnabled = GuestLooksCheckBox.IsChecked ?? true;
         updated.BeautyFilterStrength = Math.Max(0, BeautyFilterComboBox.SelectedIndex);
@@ -677,7 +686,7 @@ public partial class AdminDashboardDialog : Window
 
         _settingsService.Update(updated);
 
-        MessageBox.Show(this, "Einstellungen wurden gespeichert!", "Lumio", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, L.T("Admin.SettingsSaved"), "Lumio", MessageBoxButton.OK, MessageBoxImage.Information);
         Close();
     }
 
@@ -704,7 +713,7 @@ public partial class AdminDashboardDialog : Window
     {
         UpdateAvailablePanel.Visibility = release is not null ? Visibility.Visible : Visibility.Collapsed;
         if (release is not null)
-            UpdateAvailableText.Text = $"🎉 Neue Version {release.DisplayVersion} verfügbar";
+            UpdateAvailableText.Text = L.F("Admin.NewVersionIcon", release.DisplayVersion);
     }
 
     private void OnOpenReleaseClick(object sender, RoutedEventArgs e)
@@ -722,20 +731,106 @@ public partial class AdminDashboardDialog : Window
 
     private bool _startNewEvent;
 
-    private static readonly string[] BeautyFilterLevels = ["Aus", "Leicht", "Mittel", "Stark"];
+    // ==================== LANGUAGE ====================
+    private void PopulateLanguageOptions(string? selectedCode)
+    {
+        var options = new List<LanguageOptionItem> { new(L.T("Admin.LanguageAuto"), Localizer.Auto, null) };
+        options.AddRange(Localizer.Instance.Languages.Select(language =>
+            new LanguageOptionItem(language.IsBuiltIn ? language.Name : language.Name + L.T("Admin.LanguageCustomSuffix"), language.Code, language)));
+        LanguageComboBox.ItemsSource = options;
+        LanguageComboBox.SelectedItem = options.FirstOrDefault(o => string.Equals(o.Code, selectedCode, StringComparison.OrdinalIgnoreCase))
+                                        ?? options[0];
+        UpdateRemoveLanguageButton();
+        LanguageFolderText.Text = L.F("Admin.LanguageFolderHint", Localizer.Instance.CustomFolder);
+    }
+
+    private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateRemoveLanguageButton();
+
+    private void UpdateRemoveLanguageButton()
+    {
+        if (RemoveLanguageButton is not null)
+            RemoveLanguageButton.IsEnabled = LanguageComboBox.SelectedItem is LanguageOptionItem { Language.IsBuiltIn: false };
+    }
+
+    private void ShowLanguageStatus(string text)
+    {
+        LanguageStatusText.Text = text;
+        LanguageStatusText.Visibility = Visibility.Visible;
+    }
+
+    private void OnImportLanguageClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = L.T("Admin.LanguageImportTitle"),
+            Filter = $"{L.T("Admin.LanguageFileType")} (*.json)|*.json",
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            using var stream = File.OpenRead(dialog.FileName);
+            var language = Localizer.Instance.Import(stream);
+            PopulateLanguageOptions(language.Code);
+            ShowLanguageStatus(L.F("Admin.LanguageImported", language.Name));
+        }
+        catch (Exception ex)
+        {
+            ShowLanguageStatus(L.F("Admin.LanguageImportFailed", ex.Message));
+        }
+    }
+
+    private void OnExportLanguageClick(object sender, RoutedEventArgs e)
+    {
+        // A selected custom language is exported with its texts, so it can be completed later
+        var baseCode = LanguageComboBox.SelectedItem is LanguageOptionItem { Language: { IsBuiltIn: false } custom } ? custom.Code : null;
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = L.T("Admin.LanguageExportTitle"),
+            FileName = baseCode is null ? "lumio-translation.json" : $"lumio-{baseCode}.json",
+            DefaultExt = ".json",
+            Filter = $"{L.T("Admin.LanguageFileType")} (*.json)|*.json",
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            using (var stream = File.Create(dialog.FileName))
+                Localizer.Instance.ExportTemplate(stream, baseCode);
+            ShowLanguageStatus(L.F("Admin.LanguageExported", dialog.FileName));
+        }
+        catch (Exception ex)
+        {
+            ShowLanguageStatus(L.F("Admin.LanguageExportFailed", ex.Message));
+        }
+    }
+
+    private void OnRemoveLanguageClick(object sender, RoutedEventArgs e)
+    {
+        if (LanguageComboBox.SelectedItem is not LanguageOptionItem { Language: { IsBuiltIn: false } language })
+            return;
+
+        Localizer.Instance.Remove(language);
+        PopulateLanguageOptions(Localizer.Auto);
+        ShowLanguageStatus(L.F("Admin.LanguageRemoved", language.Name));
+    }
+
+    private static string[] BeautyFilterLevels => [L.T("Beauty.Off"), L.T("Beauty.Light"), L.T("Beauty.Medium"), L.T("Beauty.Strong")];
 
     private void ShowEventFolderInfo()
     {
         EventFolderInfoText.Text = _settingsService.Current.EventStartDate is { } started
                                    && DateOnly.TryParse(started, System.Globalization.CultureInfo.InvariantCulture, out var date)
-            ? $"📂 {_storage.GetEventFolderName()} – läuft seit {date:dd.MM.yyyy}, auch über Mitternacht hinaus"
-            : $"📂 {_storage.GetEventFolderName()} – beginnt mit dem ersten Foto";
+            ? L.F("Admin.EventRunningSince", _storage.GetEventFolderName(), date.ToString(L.T("Format.Date")))
+            : L.F("Admin.EventStartsWithFirst", _storage.GetEventFolderName());
     }
 
     private void OnStartNewEventClick(object sender, RoutedEventArgs e)
     {
         _startNewEvent = true;
-        EventFolderInfoText.Text = "🆕 Nach dem Speichern beginnt mit dem nächsten Foto ein neuer Event-Ordner.";
+        EventFolderInfoText.Text = L.T("Admin.NewEventPendingIcon");
     }
 
     private void OnAboutClick(object sender, RoutedEventArgs e)
@@ -747,8 +842,8 @@ public partial class AdminDashboardDialog : Window
     private void OnExitAppClick(object sender, RoutedEventArgs e)
     {
         var result = MessageBox.Show(this,
-            "Möchtest du Lumio wirklich beenden und zum Desktop zurückkehren?",
-            "Beenden bestätigen",
+            L.T("Admin.QuitConfirm"),
+            L.T("Admin.QuitConfirmTitle"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -767,13 +862,13 @@ public partial class AdminDashboardDialog : Window
     private async void OnTakeTestPhotoClick(object sender, RoutedEventArgs e)
     {
         TakeTestPhotoButton.IsEnabled = false;
-        TakeTestPhotoButton.Content = "⏳ Aufnahme...";
+        TakeTestPhotoButton.Content = L.T("Admin.TestPhotoRunning");
 
         try
         {
             if (CameraSelectionComboBox.SelectedItem is not CameraOptionItem selectedCam)
             {
-                MessageBox.Show(this, "Bitte wähle zuerst eine Kamera aus der Liste aus.", "Testfoto", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, L.T("Admin.SelectCameraFirst"), L.T("Admin.TestPhotoTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -821,12 +916,12 @@ public partial class AdminDashboardDialog : Window
                 bi.Freeze();
 
                 TestPhotoImage.Source = bi;
-                TestPhotoStatusText.Text = $"Auflösung: {bi.PixelWidth} × {bi.PixelHeight} px  •  Größe: {photo.JpegData.Length / 1024} KB  •  Aufgenommen: {DateTime.Now:HH:mm:ss}";
+                TestPhotoStatusText.Text = L.F("Admin.TestPhotoInfo", bi.PixelWidth, bi.PixelHeight, photo.JpegData.Length / 1024, DateTime.Now);
                 TestPhotoOverlay.Visibility = Visibility.Visible;
             }
             else
             {
-                MessageBox.Show(this, "Die Kamera hat keine Bilddaten zurückgegeben.", "Testfoto", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, L.T("Admin.TestPhotoNoData"), L.T("Admin.TestPhotoTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             if (shouldDispose && camera != null)
@@ -836,12 +931,12 @@ public partial class AdminDashboardDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Testfoto fehlgeschlagen:\n\n{ex.Message}", "Testfoto-Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L.F("Admin.TestPhotoFailed", ex.Message), L.T("Admin.TestPhotoErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
             TakeTestPhotoButton.IsEnabled = true;
-            TakeTestPhotoButton.Content = "📸 Testfoto";
+            TakeTestPhotoButton.Content = L.T("Admin.TestPhotoButton");
         }
     }
 

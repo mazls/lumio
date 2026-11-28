@@ -57,7 +57,7 @@ internal static class IosNetworkPrinters
         if (printerName is null || !Printers.TryGetValue(printerName, out var uri))
         {
             throw new InvalidOperationException(
-                "Kein Drucker im WLAN gefunden. Bitte den Selphy einschalten und mit demselben WLAN wie das iPad verbinden.");
+                Lumio.Core.Localization.L.T("Print.NoneInWlanIpad"));
         }
         return IppPrintClient.PrintJpegAsync(uri, jpeg, copies, borderless, cancellationToken);
     }
@@ -79,7 +79,7 @@ internal static class IosNetworkPrinters
                 model = TxtValue(txt, "ty");
             }
 
-            var name = (model ?? service.Name ?? "Netzwerkdrucker").Replace(" HTTP", "", StringComparison.OrdinalIgnoreCase).Trim();
+            var name = (model ?? service.Name ?? Lumio.Core.Localization.L.T("Printer.NetworkFallbackName")).Replace(" HTTP", "", StringComparison.OrdinalIgnoreCase).Trim();
             Printers[name + NetworkPrinterDiscovery.NameSuffix] =
                 new Uri($"http://{host}:{service.Port}/{(path ?? "ipp/print").TrimStart('/')}");
         }

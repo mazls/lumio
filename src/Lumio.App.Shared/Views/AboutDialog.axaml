@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Lumio.App.Avalonia"
              x:Class="Lumio.App.Avalonia.Views.AboutDialog"
              Width="560"
              Background="Transparent"
@@ -58,15 +59,15 @@
                     Padding="16,12"
                     Margin="0,0,0,14">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="ÜBER DIESES PROJEKT" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                    <TextBlock Text="{l:Tr About.Project}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
                     <TextBlock x:Name="DescriptionText"
-                               Text="Moderne, hardwarenahe Fotobox-Software für Raspberry Pi &amp; Linux mit nativer Unterstützung für DSLR/DSLM-Kameras (Nikon, Canon, Sony, Fuji via gphoto2) und Canon Selphy CP1300 via CUPS."
+                               Text="{l:Tr About.DescriptionLinux}"
                                FontSize="13"
                                TextWrapping="Wrap"
                                Foreground="{StaticResource TextPrimaryBrush}" />
                     <Grid ColumnDefinitions="*,8,*" Margin="0,6,0,0">
                         <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="10" Padding="10,8" Click="OnOpenWebsiteClick">
-                            <TextBlock Text="Website ↗" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="{l:Tr About.Website}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                         </Button>
                         <Button Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="10" Padding="10,8" Click="OnOpenGitHubClick">
                             <TextBlock Text="GitHub ↗" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
@@ -84,13 +85,13 @@
                     Padding="16,14"
                     Margin="0,0,0,20">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="LIZENZ- UND NUTZUNGSBEDINGUNGEN" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
+                    <TextBlock Text="{l:Tr About.License}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentOrangeBrush}" />
 
                     <!-- Permitted: Commercial Event Usage -->
                     <Border Background="#1A10B981" BorderBrush="#3310B981" BorderThickness="1" CornerRadius="10" Padding="12,8">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="✅ Gewerbliche Event-Nutzung ERLAUBT" FontWeight="Bold" FontSize="13" Foreground="{StaticResource SuccessBrush}" />
-                            <TextBlock Text="Freie Nutzung auf privaten und gewerblichen Events (Fotobox-Verleih, Hochzeiten, Firmenfeiern, Messen) inkl. Verkauf von Fotoabzügen. Keine Gebühren, kein Abo!"
+                            <TextBlock Text="{l:Tr About.CommercialAllowedIcon}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource SuccessBrush}" />
+                            <TextBlock Text="{l:Tr About.CommercialText}"
                                        FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -98,8 +99,8 @@
                     <!-- Restricted: Non-commercial Source Code -->
                     <Border Background="#1AEF4444" BorderBrush="#33EF4444" BorderThickness="1" CornerRadius="10" Padding="12,8">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="❌ Quellcode: Kein Konkurrenzprodukt" FontWeight="Bold" FontSize="13" Foreground="{StaticResource DangerBrush}" />
-                            <TextBlock Text="Den Quellcode darfst du lesen, anpassen und weitergeben. Nicht erlaubt ist, daraus eine konkurrierende Fotobox-Software zu machen und anzubieten oder zu verkaufen (PolyForm Shield License 1.0.0)."
+                            <TextBlock Text="{l:Tr About.NoCompetitorIcon}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource DangerBrush}" />
+                            <TextBlock Text="{l:Tr About.NoCompetitorText}"
                                        FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -108,7 +109,7 @@
 
             <!-- Close Action Button -->
             <Button Grid.Row="3"
-                    Content="Alles klar / Schließen"
+                    Content="{l:Tr About.Close}"
                     Background="{StaticResource AccentGradientBrush}"
                     Foreground="White"
                     FontWeight="Bold"

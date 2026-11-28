@@ -168,7 +168,7 @@ public sealed class VideoRecorder : IDisposable
         lock (_lock)
         {
             if (!_isRecording)
-                throw new InvalidOperationException("Aufnahme ist nicht aktiv.");
+                throw new InvalidOperationException(Lumio.Core.Localization.L.T("Error.RecordingNotActive"));
 
             _camera.FrameReady -= OnCameraFrameReady;
             _isRecording = false;

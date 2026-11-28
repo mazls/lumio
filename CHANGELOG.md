@@ -4,6 +4,44 @@ Alle nennenswerten Änderungen und Versionen von Lumio werden in diesem Dokument
 
 ---
 
+## [1.6.0] – 2026-11-28 – *English & your own languages / Englisch & eigene Sprachen* 🌍
+
+### 🇬🇧 English
+
+#### 🌍 Language selection
+- **Lumio speaks English**: every text – start screen, countdown, gallery, admin menu, error and camera/printer messages – is available in German and English, on Windows, Linux, Raspberry Pi, Mac, Android and iPad.
+- **System language by default**: on first start Lumio uses the device language (German on German devices, otherwise English). Change it any time in *Admin › General › Language*.
+- **Switches instantly**: the new language applies as soon as you save – no restart.
+
+#### ✍️ Your own translations
+- **Export template** writes a file with all ~490 texts in English. Translate the texts, set the language code and name (e.g. `fr` / `Français`), then **import** the file – the language appears in the list right away. Works on iPad and Android too (file picker).
+- Language files (`*.json`) placed in the Lumio languages folder are picked up automatically (the path is shown in the admin menu).
+- Texts a translation does not contain appear in English, so even a partial translation works. A file with the code `de` or `en` can override single built-in texts.
+
+#### 🛠️ Fixed
+- Windows webcams: the white balance setting had no effect (it always used 5400K).
+- Event dates on photos follow the language (`28.11.2026` / `11/28/2026`).
+- iPad & Mac: the system's permission dialogs (camera, microphone, local network) are shown in English or German, depending on the device language.
+
+### 🇩🇪 Deutsch
+
+#### 🌍 Sprachauswahl
+- **Lumio spricht Englisch**: Alle Texte – Startbildschirm, Countdown, Galerie, Admin-Menü, Fehler- sowie Kamera- und Druckermeldungen – gibt es auf Deutsch und Englisch, unter Windows, Linux, Raspberry Pi, Mac, Android und iPad.
+- **Standardmäßig die Systemsprache**: Beim ersten Start nimmt Lumio die Sprache des Geräts (Deutsch auf deutschen Geräten, sonst Englisch). Jederzeit änderbar unter *Admin › Allgemein › Sprache*.
+- **Wechselt sofort**: Die neue Sprache gilt direkt nach dem Speichern – ohne Neustart.
+
+#### ✍️ Eigene Übersetzungen
+- **Vorlage exportieren** erzeugt eine Datei mit allen rund 490 Texten auf Englisch. Texte übersetzen, Sprachcode und Namen eintragen (z. B. `fr` / `Français`) und die Datei **importieren** – die Sprache steht sofort in der Liste. Funktioniert auch auf iPad und Android (Dateiauswahl).
+- Sprachdateien (`*.json`) im Lumio-Sprachordner werden automatisch erkannt (der Pfad steht im Admin-Menü).
+- Texte, die eine Übersetzung nicht enthält, erscheinen auf Englisch – auch eine Teilübersetzung funktioniert also. Eine Datei mit dem Code `de` oder `en` kann einzelne eingebaute Texte ersetzen.
+
+#### 🛠️ Behoben
+- Windows-Webcams: Die Weißabgleich-Einstellung hatte keine Wirkung (es galten immer 5400K).
+- Das Datum auf den Fotos folgt der Sprache (`28.11.2026` / `11/28/2026`).
+- iPad & Mac: Die Berechtigungsdialoge des Systems (Kamera, Mikrofon, lokales Netzwerk) erscheinen je nach Gerätesprache auf Deutsch oder Englisch.
+
+---
+
 ## [1.5.0] – 2026-11-28 – *Lumio für Mac & iPad* 🍎
 
 ### 💻 macOS (neu)

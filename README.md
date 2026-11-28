@@ -27,6 +27,12 @@ No subscriptions, no licensing headaches, no internet required at events, and fu
 
 ---
 
+## New in Version 1.6.0: English & your own languages 🌍
+
+- 🇬🇧 **Lumio speaks English** – every text, including the admin menu and error messages, on all platforms. The system language is the default.
+- ✍️ **Your own translations**: export the template, translate, import – see [Languages & translations](#languages--translations-).
+- 🛠️ White balance for Windows webcams works again.
+
 ## New in Version 1.5.0: Lumio for Mac & iPad 🍎
 
 - 💻 **macOS**: `Lumio.app` for Apple silicon Macs – unzip, start, done. ffmpeg and gphoto2 are built in: FaceTime camera, USB webcams, iPhone as camera and DSLR/mirrorless cameras via USB.
@@ -257,6 +263,17 @@ Lumio is not (yet) in the App Store. The **`Lumio-iPad.ipa`** from [Releases](ht
 - Photos are in the **Files app** under *On My iPad › Lumio* – share them from there via AirDrop, USB stick or cloud.
 - The Selphy must be on the **same Wi-Fi** as the iPad.
 
+## Languages & translations 🌍
+
+Lumio comes in **English** and **German**. On first start Lumio uses the device language; change it under *Admin › General › Language* (applies as soon as you save).
+
+**Add your own language**
+1. *Admin › General › Language* › **📤 Export template** – saves a JSON file with all texts in English.
+2. Open the file in a text editor, set `code` (e.g. `fr`) and `name` (e.g. `Français`) at the top and translate the texts on the right. Keep placeholders such as `{0}` and `\n` line breaks.
+3. **📥 Import language file** – the language appears in the list right away; select it and save.
+
+Untranslated texts appear in English, so a partial translation works. On PC, Mac and Raspberry Pi, Lumio also picks up language files from the languages folder automatically (the path is shown in the admin menu). A file with the code `en` or `de` overrides single built-in texts – handy to e.g. rename "START PHOTO". Translations are welcome as a pull request to [`src/Lumio.Core/Localization`](src/Lumio.Core/Localization)!
+
 ---
 
 ## How to Use
@@ -306,11 +323,11 @@ On a Mac (with Xcode and .NET 10):
 - `src/Lumio.App.Avalonia`: Desktop runner for Linux, Raspberry Pi & macOS
 - `src/Lumio.App.iOS`: iPad app (AVFoundation camera, Bonjour/IPP printing, Files app)
 - `src/Lumio.App.Android`: Android app (.apk) for tablets & phones (PTP driver for the D5600, own UVC/UAC driver for the Z 50 II, Camera2, MP4 video messages, kiosk mode)
-- `src/Lumio.Core`: Session flow, state machine, settings & storage logic
+- `src/Lumio.Core`: Session flow, state machine, settings, storage logic & translations (`Localization/de.json`, `en.json`)
 - `src/Lumio.Camera`: Multi-vendor DSLR drivers (Nikon, Canon, Sony – built in on Windows, gphoto2 on Linux), webcams & test camera
 - `src/Lumio.Imaging`: SkiaSharp 300-DPI collage renderer & GIF/Boomerang/video encoders
 - `src/Lumio.Printing`: Canon Selphy spooler & CUPS integration
-- `tests/Lumio.Tests`: 31 automated unit tests for Core, templates, collages, GIF & DSLR
+- `tests/Lumio.Tests`: 64 automated unit tests for Core, templates, collages, GIF, DSLR & translations
 
 ---
 

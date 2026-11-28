@@ -1,7 +1,8 @@
 ﻿<Window x:Class="Lumio.App.Views.AdminPinDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Admin PIN"
+        xmlns:l="clr-namespace:Lumio.App"
+        Title="{l:Tr Pin.TitleShort}"
         Width="420"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
@@ -38,8 +39,8 @@
 
             <!-- Title & Subtitle -->
             <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,5,0,16">
-                <TextBlock x:Name="TitleText" Text="Admin-Bereich" Style="{StaticResource H2}" HorizontalAlignment="Center" />
-                <TextBlock x:Name="SubtitleText" Text="PIN eingeben zum Entsperren" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                <TextBlock x:Name="TitleText" Text="{l:Tr Pin.Title}" Style="{StaticResource H2}" HorizontalAlignment="Center" />
+                <TextBlock x:Name="SubtitleText" Text="{l:Tr Pin.Subtitle}" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
             </StackPanel>
 
             <!-- PIN Display (Masked Dots) -->
@@ -97,7 +98,7 @@
             <!-- Actions footer info -->
             <TextBlock x:Name="HintText"
                        Grid.Row="3"
-                       Text="Standard-PIN: 1234 (in Einstellungen änderbar)"
+                       Text="{l:Tr Pin.DefaultHintSettings}"
                        Style="{StaticResource Caption}"
                        Foreground="{StaticResource TextMutedBrush}"
                        HorizontalAlignment="Center"

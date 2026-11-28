@@ -64,7 +64,7 @@ internal static class AndroidNetworkPrinters
         if (printerName is null || !Printers.TryGetValue(printerName, out var uri))
         {
             throw new InvalidOperationException(
-                "Kein Drucker im WLAN gefunden. Bitte den Selphy einschalten und mit demselben WLAN wie das Gerät verbinden.");
+                Lumio.Core.Localization.L.T("Print.NoneInWlanDevice"));
         }
 
         Log.Info(LogTag, $"Printing to {printerName} ({uri}), borderless={borderless}, {jpeg.Length} bytes");
@@ -129,7 +129,7 @@ internal static class AndroidNetworkPrinters
 
                 var attributes = serviceInfo.Attributes;
                 var path = TxtValue(attributes, "rp") ?? "ipp/print";
-                var model = (TxtValue(attributes, "ty") ?? serviceInfo.ServiceName ?? "Netzwerkdrucker").Replace(" HTTP", "", StringComparison.OrdinalIgnoreCase).Trim();
+                var model = (TxtValue(attributes, "ty") ?? serviceInfo.ServiceName ?? Lumio.Core.Localization.L.T("Printer.NetworkFallbackName")).Replace(" HTTP", "", StringComparison.OrdinalIgnoreCase).Trim();
                 var hostPart = host.Contains(':') ? $"[{host}]" : host; // IPv6
                 var uri = new Uri($"http://{hostPart}:{serviceInfo.Port}/{path.TrimStart('/')}");
 

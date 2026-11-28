@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Lumio.App.Avalonia"
              x:Class="Lumio.App.Avalonia.Views.AdminPinDialog"
              Width="400"
              Background="Transparent"
@@ -30,8 +31,8 @@
 
             <!-- Title & Subtitle -->
             <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,5,0,16" Spacing="4">
-                <TextBlock x:Name="TitleText" Text="Admin-Bereich" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
-                <TextBlock x:Name="SubtitleText" Text="PIN eingeben zum Entsperren" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock x:Name="TitleText" Text="{l:Tr Pin.Title}" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                <TextBlock x:Name="SubtitleText" Text="{l:Tr Pin.Subtitle}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
             </StackPanel>
 
             <!-- PIN Display (Masked Dots) -->
@@ -87,7 +88,7 @@
             <!-- Bottom Note -->
             <TextBlock x:Name="HintText"
                        Grid.Row="3"
-                       Text="Standard-PIN: 1234 (im Dashboard änderbar)"
+                       Text="{l:Tr Pin.DefaultHint}"
                        FontSize="11"
                        Foreground="{StaticResource TextSecondaryBrush}"
                        HorizontalAlignment="Center" />

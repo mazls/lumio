@@ -82,7 +82,7 @@ public sealed class CollageRenderer
 
             // SKBitmap.Decode(byte[]) throws a cryptic ArgumentNullException for unreadable data (e.g. RAW files)
             using var codec = SKCodec.Create(new MemoryStream(photoData))
-                ?? throw new InvalidOperationException("Das Foto der Kamera ist kein lesbares JPEG. Bitte an der Kamera die Bildqualität auf JPEG oder RAW+JPEG stellen.");
+                ?? throw new InvalidOperationException(Lumio.Core.Localization.L.T("Error.NotJpeg"));
             using var photoBitmap = SKBitmap.Decode(codec);
             if (photoBitmap is null) continue;
 

@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <!-- English base texts; de.lproj/InfoPlist.strings holds the German permission texts -->
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>de</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>Lumio</string>
     <key>LSRequiresIPhoneOS</key>
@@ -40,11 +48,11 @@
     <string>Assets.xcassets/AppIcon.appiconset</string>
 
     <key>NSCameraUsageDescription</key>
-    <string>Lumio nimmt mit der Kamera die Fotos der Fotobox auf.</string>
+    <string>Lumio uses the camera to take the photo booth pictures.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Lumio nimmt den Ton für Videobotschaften auf.</string>
+    <string>Lumio records the sound for video messages.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Lumio sucht im WLAN nach Fotodruckern wie dem Canon Selphy.</string>
+    <string>Lumio looks for photo printers such as the Canon Selphy on your Wi-Fi.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_ipp._tcp</string>

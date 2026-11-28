@@ -1,0 +1,4 @@
+/* Permission dialogs shown by iPadOS (they follow the device language, not Lumio's language setting) */
+"NSCameraUsageDescription" = "Lumio nimmt mit der Kamera die Fotos der Fotobox auf.";
+"NSMicrophoneUsageDescription" = "Lumio nimmt den Ton für Videobotschaften auf.";
+"NSLocalNetworkUsageDescription" = "Lumio sucht im WLAN nach Fotodruckern wie dem Canon Selphy.";

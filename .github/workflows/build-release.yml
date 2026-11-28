@@ -198,15 +198,17 @@ jobs:
         with:
           name: "Lumio Release ${{ github.ref_name }}"
           body: |
-            ## Lumio Release ${{ github.ref_name }} – Lumio für Mac & iPad 🍎
+            ## Lumio Release ${{ github.ref_name }} – English & your own languages / Englisch & eigene Sprachen 🌍
 
-            Lumio läuft jetzt auch auf dem Mac und auf dem iPad.
+            **🇬🇧 English**
+            - **Lumio speaks English**: every text – booth, admin menu, error messages – in German and English on all platforms. The system language is the default; change it under *Admin › General › Language*.
+            - **Your own translations**: *Export template*, translate the texts, *Import language file* – also on iPad and Android. Missing texts appear in English.
+            - **Fixed**: white balance for Windows webcams; photo dates follow the language.
 
-            ### Highlights
-            - **macOS**: `Lumio.app` für Apple-Chip-Macs – entpacken, starten, fertig. ffmpeg und gphoto2 sind eingebaut: FaceTime-Kamera, USB-Webcams, iPhone als Kamera und Spiegelreflex-/Systemkameras per USB.
-            - **iPad**: Tablet-Kamera, USB-C-Webcams (ab iPadOS 17) und Selphy-Druck per WLAN, Fotos in der Dateien-App.
-            - **Behoben**: Eventnamen mit Sonderzeichen (`:` `?` …) ergeben auf Linux keine Ordner mehr, die sich nicht auf USB-Sticks kopieren lassen.
-            - **Technik**: Oberfläche auf Avalonia 12 aktualisiert.
+            **🇩🇪 Deutsch**
+            - **Lumio spricht Englisch**: alle Texte – Booth, Admin-Menü, Fehlermeldungen – auf Deutsch und Englisch auf allen Plattformen. Standard ist die Systemsprache; umstellbar unter *Admin › Allgemein › Sprache*.
+            - **Eigene Übersetzungen**: *Vorlage exportieren*, Texte übersetzen, *Sprachdatei importieren* – auch auf iPad und Android. Fehlende Texte erscheinen auf Englisch.
+            - **Behoben**: Weißabgleich bei Windows-Webcams; das Datum auf Fotos folgt der Sprache.
 
             ### Downloads & Plattformen
             - **`Lumio-macOS-arm64.zip`**: Für Macs mit Apple-Chip (M1 und neuer) – beim ersten Start Rechtsklick › „Öffnen“

@@ -35,7 +35,7 @@ public static class GifEncoder
     {
         ArgumentNullException.ThrowIfNull(liveFrames);
         if (liveFrames.Count == 0)
-            throw new ArgumentException("Mindestens ein Live-Frame erforderlich.", nameof(liveFrames));
+            throw new ArgumentException(Lumio.Core.Localization.L.T("Gif.NeedLiveFrame"), nameof(liveFrames));
 
         var forwardBitmaps = new List<SKBitmap>(liveFrames.Count);
         try
@@ -108,7 +108,7 @@ public static class GifEncoder
     {
         ArgumentNullException.ThrowIfNull(jpegFrames);
         if (jpegFrames.Count == 0)
-            throw new ArgumentException("Mindestens ein Frame erforderlich.", nameof(jpegFrames));
+            throw new ArgumentException(Lumio.Core.Localization.L.T("Gif.NeedFrame"), nameof(jpegFrames));
 
         var bitmaps = new List<SKBitmap>(jpegFrames.Count);
         try
@@ -200,7 +200,7 @@ public static class GifEncoder
         ArgumentNullException.ThrowIfNull(frames);
         ArgumentNullException.ThrowIfNull(output);
         if (frames.Count == 0)
-            throw new ArgumentException("Frames dürfen nicht leer sein.", nameof(frames));
+            throw new ArgumentException(Lumio.Core.Localization.L.T("Gif.FramesEmpty"), nameof(frames));
 
         var width = frames[0].Width;
         var height = frames[0].Height;
