@@ -10,6 +10,24 @@ public sealed class SettingsService
         _store = store;
         Current = store.Load();
         Lumio.Core.Localization.Localizer.Instance.Apply(Current.Language);
+        Current = WithLocalizedDefaults(Current);
+    }
+
+    /// <summary>
+    /// An untouched default event name ("Mein Event", "My event", ...) follows the language; a name the user typed
+    /// is never changed.
+    /// </summary>
+    private static BoothSettings WithLocalizedDefaults(BoothSettings settings)
+    {
+        const string key = "Settings.DefaultEventName";
+        var localizer = Lumio.Core.Localization.Localizer.Instance;
+        var wanted = localizer.Get(key);
+        if (settings.EventName == wanted || !localizer.AllTranslations(key).Contains(settings.EventName))
+            return settings;
+
+        var copy = settings.Clone();
+        copy.EventName = wanted;
+        return copy;
     }
 
     public BoothSettings Current { get; private set; }
@@ -26,11 +44,14 @@ public sealed class SettingsService
     {
         ArgumentNullException.ThrowIfNull(settings);
         var copy = settings.Clone();
-        _store.Save(copy);
         var languageChanged = !string.Equals(Current.Language, copy.Language, StringComparison.OrdinalIgnoreCase);
-        Current = copy;
         if (languageChanged)
+        {
             Lumio.Core.Localization.Localizer.Instance.Apply(copy.Language);
+            copy = WithLocalizedDefaults(copy);
+        }
+        _store.Save(copy);
+        Current = copy;
         if (notify)
             Changed?.Invoke(this, copy);
     }

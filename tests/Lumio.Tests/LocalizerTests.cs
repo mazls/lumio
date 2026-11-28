@@ -165,6 +165,40 @@ public sealed class LocalizerTests : IDisposable
         Assert.False(File.Exists(language.FilePath));
     }
 
+    [Fact]
+    public void UntouchedDefaultEventName_FollowsTheLanguage_ButATypedNameStays()
+    {
+        var file = Path.Combine(_folder, "settings.json");
+        Localizer.Instance.Apply("de");
+        var service = new Lumio.Core.Settings.SettingsService(new Lumio.Core.Settings.SettingsStore(file));
+        var settings = service.Current.Clone();
+        settings.Language = "de";
+        settings.EventName = "Mein Event";
+        service.Update(settings);
+
+        var english = service.Current.Clone();
+        english.Language = "en";
+        service.Update(english);
+        Assert.Equal("My event", service.Current.EventName);
+
+        var named = service.Current.Clone();
+        named.EventName = "Hochzeit Anna & Tom";
+        named.Language = "de";
+        service.Update(named);
+        Assert.Equal("Hochzeit Anna & Tom", service.Current.EventName);
+    }
+
+    [Fact]
+    public void SavedBuiltInLayouts_ShowTheirNameInTheCurrentLanguage()
+    {
+        Localizer.Instance.Apply("de");
+        var store = new Lumio.Imaging.TemplateStore(Path.Combine(_folder, "templates"));
+        Assert.Contains(store.GetAllTemplates(), t => t.Name == "10x15 Collage (4er Raster)");
+
+        Localizer.Instance.Apply("en");
+        Assert.Contains(store.GetAllTemplates(), t => t.Name == "4x6 collage (2x2 grid)");
+    }
+
     private static Dictionary<string, string> ReadStrings(string code)
     {
         using var stream = typeof(Localizer).Assembly.GetManifestResourceStream($"Lumio.Core.Localization.{code}.json")!;

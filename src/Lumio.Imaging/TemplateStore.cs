@@ -56,6 +56,9 @@ public sealed class TemplateStore
                 var template = JsonSerializer.Deserialize<BoothTemplate>(json, JsonOptions);
                 if (template is not null)
                 {
+                    // Built-in layouts were saved with the name in the language of the first start
+                    if (BuiltInTemplates.LocalizedName(template.Id) is { } builtInName)
+                        template.Name = builtInName;
                     list.Add(template);
                 }
             }

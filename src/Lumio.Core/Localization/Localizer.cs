@@ -81,6 +81,13 @@ public sealed class Localizer : INotifyPropertyChanged
         return key;
     }
 
+    /// <summary>The text of <paramref name="key"/> in every loaded language (e.g. to recognize an untouched default).</summary>
+    public IReadOnlyCollection<string> AllTranslations(string key)
+    {
+        lock (_lock)
+            return _tables.Values.Select(t => t.GetValueOrDefault(key)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    }
+
     /// <summary>Formatted text, e.g. <c>Format("Status.CameraReady", name)</c> for "{0} bereit".</summary>
     public string Format(string key, params object?[] args)
     {

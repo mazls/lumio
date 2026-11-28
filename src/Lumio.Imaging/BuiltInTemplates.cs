@@ -2,6 +2,16 @@
 
 public static class BuiltInTemplates
 {
+    /// <summary>Name of a built-in layout in the current language, or null for user templates.</summary>
+    public static string? LocalizedName(string? id) => id switch
+    {
+        "single-10x15" => Lumio.Core.Localization.L.T("Template.Postcard"),
+        "single-10x15-portrait" => Lumio.Core.Localization.L.T("Template.Portrait"),
+        "quad-10x15" => Lumio.Core.Localization.L.T("Template.Collage"),
+        "double-strip-10x15" => Lumio.Core.Localization.L.T("Template.Strip"),
+        _ => null,
+    };
+
     /// <summary>10x15 cm (1800x1200 px @ 300 DPI) Postkarte mit 1 großen Foto und elegantem Branding unten.</summary>
     public static BoothTemplate CreateSinglePhotoPostcard()
     {

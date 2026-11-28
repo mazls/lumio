@@ -21,6 +21,9 @@
             <GradientStop Color="#FF5E62" Offset="0.0" />
             <GradientStop Color="#FF3D9A" Offset="1.0" />
         </LinearGradientBrush>
+
+        <!-- Avalonia 12 draws a blue line under the selected tab; the gradient tab already marks it -->
+        <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="Transparent" />
     </Application.Resources>
 
     <Application.Styles>
@@ -57,6 +60,12 @@
             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <!-- Avalonia 12 no longer centers button content by default: keep labels in the middle -->
+        <Style Selector="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
         <!-- TabControl & TabItem Touch Styling -->
