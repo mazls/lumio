@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen und Versionen von Lumio werden in diesem Dokument
 
 ---
 
+## [1.6.1] – 2026-11-28 – *Feinschliff / Polish* ✨
+
+### 🇬🇧 English
+- **Layouts in your language**: the built-in layouts (postcard, collage, photo strip) were saved with the name of the first start and stayed German – they now always show the name in the selected language, in the admin menu and when printing.
+- **Default event name follows the language**: an untouched "Mein Event" becomes "My event" (and back). A name you typed is never changed.
+- **Button labels centered again** and **no more blue line** under the selected admin tab (Mac, Linux, Raspberry Pi, Android, iPad).
+
+### 🇩🇪 Deutsch
+- **Layouts in deiner Sprache**: Die eingebauten Layouts (Postkarte, Collage, Fotostreifen) wurden mit dem Namen vom ersten Start gespeichert und blieben deutsch – jetzt erscheint immer der Name in der gewählten Sprache, im Admin-Menü und beim Drucken.
+- **Standard-Eventname folgt der Sprache**: Ein unverändertes „Mein Event“ wird zu „My event“ (und zurück). Ein selbst eingegebener Name bleibt unverändert.
+- **Knopftexte wieder mittig** und **kein blauer Strich** mehr unter dem gewählten Admin-Tab (Mac, Linux, Raspberry Pi, Android, iPad).
+
+---
+
 ## [1.6.0] – 2026-11-28 – *English & your own languages / Englisch & eigene Sprachen* 🌍
 
 ### 🇬🇧 English
