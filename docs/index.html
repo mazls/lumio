@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lumio – Fotobox-App</title>
-  <meta name="description" content="Lumio ist eine kostenlose Fotobox-Software für Android, iPad, Mac, Windows, Linux und Raspberry Pi – ohne Abo, ohne Internetpflicht.">
+  <title>Lumio – Photo Booth App</title>
+  <meta name="description" content="Lumio is a free photo booth app for Android, iPad, Mac, Windows, Linux and Raspberry Pi – no subscription, no internet required.">
   <meta name="theme-color" content="#0b0b14">
   <link rel="icon" href="assets/logo.png">
-  <meta property="og:title" content="Lumio – Fotobox-App">
-  <meta property="og:description" content="Kostenlose Fotobox-Software für Partys, Hochzeiten & Events.">
+  <meta property="og:title" content="Lumio – Photo Booth App">
+  <meta property="og:description" content="Free photo booth software for parties, weddings &amp; events.">
   <meta property="og:image" content="https://mazls.github.io/lumio/assets/logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -19,112 +19,274 @@
       <nav>
         <a href="#download">Download</a>
         <a href="https://github.com/mazls/lumio">GitHub</a>
-        <a href="datenschutz.html">Datenschutz</a>
+        <a href="datenschutz.html#english" id="nav-privacy" data-i18n="nav.privacy">Privacy</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-btn="de" aria-pressed="false">DE</button>
+        </div>
       </nav>
     </header>
 
     <section class="hero">
       <img class="logo" src="assets/logo.png" alt="Lumio Logo">
-      <h1>Deine Fotobox.<br><span>Ohne Abo.</span></h1>
-      <p class="lead">Lumio macht aus Tablet, iPad, Handy, Mac, PC oder Raspberry Pi eine Fotobox für Partys, Hochzeiten und Events – mit Kamera, Countdown, Looks und Sofortdruck auf dem Canon Selphy.</p>
-      <div class="version" id="version">Neueste Version auf GitHub</div>
+      <h1 data-i18n-html="hero.title">Your Photo Booth.<br><span>No Subscription.</span></h1>
+      <p class="lead" data-i18n="hero.lead">Lumio turns your tablet, iPad, phone, Mac, PC or Raspberry Pi into a photo booth for parties, weddings and events – with camera, countdown, looks and instant prints on a Canon Selphy.</p>
+      <div class="version" id="version" data-i18n="hero.version">Latest version on GitHub</div>
     </section>
 
     <section id="download">
       <div class="downloads">
         <a class="dl primary" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-android.apk">
           <strong>Android</strong>
-          <span>APK für Tablets &amp; Handys (ab Android 9)</span>
+          <span data-i18n="dl.android">APK for tablets &amp; phones (Android 9+)</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-win-x64.zip">
           <strong>Windows</strong>
-          <span>PCs, Laptops &amp; Touch-Geräte (x64)</span>
+          <span data-i18n="dl.win">PCs, laptops &amp; touch devices (x64)</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-win-arm64.zip">
           <strong>Windows ARM</strong>
-          <span>Surface Pro &amp; Laptops mit ARM-Chip</span>
+          <span data-i18n="dl.winArm">Surface Pro &amp; laptops with ARM chip</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-linux-x64.zip">
           <strong>Linux</strong>
-          <span>Ubuntu, Debian, Fedora, Arch (x64)</span>
+          <span data-i18n="dl.linux">Ubuntu, Debian, Fedora, Arch (x64)</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-linux-arm64.zip">
           <strong>Raspberry Pi</strong>
-          <span>Pi 4 &amp; Pi 5 mit 64-Bit-System</span>
+          <span data-i18n="dl.pi">Pi 4 &amp; Pi 5 with 64-bit OS</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio/releases/latest/download/Lumio-macOS-arm64.zip">
           <strong>Mac</strong>
-          <span>Macs mit Apple-Chip (M1 und neuer)</span>
+          <span data-i18n="dl.mac">Macs with Apple silicon (M1 and newer)</span>
         </a>
         <a class="dl" href="https://github.com/mazls/lumio#mac--ipad-">
           <strong>iPad</strong>
-          <span>Sideloading mit eigener Apple-ID (Anleitung)</span>
+          <span data-i18n="dl.ipad">Sideloading with your own Apple ID (guide)</span>
         </a>
       </div>
-      <p class="hint">Bald auch im Google Play Store. Alle Versionen und Änderungen: <a href="https://github.com/mazls/lumio/releases">Releases</a> · <a href="https://github.com/mazls/lumio/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p class="hint" data-i18n-html="dl.hint">Coming soon to Google Play. All versions and changes: <a href="https://github.com/mazls/lumio/releases">Releases</a> · <a href="https://github.com/mazls/lumio/blob/main/CHANGELOG.md">Changelog</a></p>
     </section>
 
     <section class="shot">
-      <img src="assets/screenshot.jpg" alt="Lumio Startbildschirm mit Party-Hintergrund und Aufnahme-Modi" loading="lazy">
+      <img src="assets/screenshot.jpg" alt="Lumio start screen with party background and capture modes" data-i18n-alt="shot.alt" loading="lazy">
     </section>
 
-    <h2>Für die Gäste</h2>
+    <h2 data-i18n="sec.guests">For your guests</h2>
     <div class="features">
-      <div class="feature"><h3>📸 Sechs Aufnahme-Modi</h3><p>Einzelfoto, 4er-Collage, Fotostreifen zum Zerschneiden, GIF aus vier Posen, Boomerang und Videobotschaft mit Ton.</p></div>
-      <div class="feature"><h3>⏱️ Countdown &amp; Vorschau</h3><p>Großer Countdown, Live-Bild der Kamera und das fertige Foto sofort auf dem Bildschirm – bei Serien auch jedes Zwischenbild.</p></div>
-      <div class="feature"><h3>🎨 Looks per Fingertipp</h3><p>Original, Sonnig, Strahlend, Glam S/W, Vintage oder Kino – gespeichert und gedruckt wird der gewählte Look, das Original bleibt erhalten.</p></div>
-      <div class="feature"><h3>✨ Schönheitsfilter</h3><p>Optionale, sanfte Hautglättung in drei Stufen. Augen, Lippen und Konturen bleiben scharf.</p></div>
-      <div class="feature"><h3>🖼️ Event-Galerie</h3><p>Alle Fotos, GIFs und Videobotschaften des Abends zum Durchblättern und Nachdrucken – Löschen nur mit PIN.</p></div>
-      <div class="feature"><h3>📱 Hoch &amp; quer</h3><p>Die Oberfläche passt sich an: quer auf dem Tablet-Ständer, hochkant am Handy – hochkante Einzelfotos bekommen eine hochkante Karte.</p></div>
+      <div class="feature"><h3 data-i18n="f.modes.t">📸 Six capture modes</h3><p data-i18n="f.modes.p">Single photo, 4-photo collage, photo strips to cut apart, GIF from four poses, Boomerang and video message with sound.</p></div>
+      <div class="feature"><h3 data-i18n="f.countdown.t">⏱️ Countdown &amp; preview</h3><p data-i18n="f.countdown.p">Large countdown, live camera view and the finished photo right on screen – including every intermediate shot in multi-photo modes.</p></div>
+      <div class="feature"><h3 data-i18n="f.looks.t">🎨 One-tap looks</h3><p data-i18n="f.looks.p">Original, Sunny, Vivid, Glam B&amp;W, Vintage or Cinema – the chosen look is saved and printed, while the original photo stays untouched.</p></div>
+      <div class="feature"><h3 data-i18n="f.beauty.t">✨ Beauty filter</h3><p data-i18n="f.beauty.p">Optional, gentle skin smoothing in three levels. Eyes, lips and contours stay sharp.</p></div>
+      <div class="feature"><h3 data-i18n="f.gallery.t">🖼️ Event gallery</h3><p data-i18n="f.gallery.p">Browse and reprint all photos, GIFs and video messages of the night – deleting requires a PIN.</p></div>
+      <div class="feature"><h3 data-i18n="f.orient.t">📱 Portrait &amp; landscape</h3><p data-i18n="f.orient.p">The interface adapts automatically: landscape on a tablet stand, portrait on a phone – portrait single photos get a portrait card.</p></div>
     </div>
 
-    <h2>Drucken</h2>
+    <h2 data-i18n="sec.printing">Printing</h2>
     <div class="features">
-      <div class="feature"><h3>🖨️ Canon Selphy</h3><p>Randloser Sofortdruck auf 10×15-Fotokarten (CP1300, CP1500 &amp; Co.) – auf Knopfdruck oder automatisch nach jeder Aufnahme.</p></div>
-      <div class="feature"><h3>🔌 Per USB oder WLAN</h3><p>Android druckt direkt per USB-Kabel oder WLAN, ganz ohne Druckertreiber. Windows &amp; Linux nutzen zusätzlich die installierten Drucker.</p></div>
-      <div class="feature"><h3>📶 Ohne Router</h3><p>Kein WLAN vor Ort? Selphy per USB anschließen – oder den Hotspot des Tablets nutzen.</p></div>
+      <div class="feature"><h3 data-i18n="f.selphy.t">🖨️ Canon Selphy</h3><p data-i18n="f.selphy.p">Borderless instant prints on 4×6" (10×15 cm) photo cards (CP1300, CP1500 &amp; more) – on tap or automatically after every shot.</p></div>
+      <div class="feature"><h3 data-i18n="f.usbWifi.t">🔌 Via USB or Wi-Fi</h3><p data-i18n="f.usbWifi.p">Android prints directly via USB cable or Wi-Fi, with no printer driver needed. Windows &amp; Linux also use your installed printers.</p></div>
+      <div class="feature"><h3 data-i18n="f.noRouter.t">📶 No router needed</h3><p data-i18n="f.noRouter.p">No Wi-Fi at the venue? Plug the Selphy in via USB – or use your tablet's hotspot.</p></div>
     </div>
 
-    <h2>Kameras</h2>
+    <h2 data-i18n="sec.cameras">Cameras</h2>
     <div class="features">
-      <div class="feature"><h3>📷 Spiegelreflex &amp; spiegellos</h3><p>Echte Fotos in voller Auflösung: Nikon, Canon, Sony, Fuji &amp; mehr am PC – am Android-Gerät z. B. Nikon D5600 und Z 50 II per USB.</p></div>
-      <div class="feature"><h3>🎥 USB-Webcams</h3><p>Normale Webcams wie die Anker PowerConf C200, auch am Handy und Tablet – oder HDMI-Grabber für ältere Kameras.</p></div>
-      <div class="feature"><h3>🤳 Eingebaute Kamera</h3><p>Front- oder Rückkamera des Tablets – das Bild dreht sich automatisch mit dem Gerät.</p></div>
+      <div class="feature"><h3 data-i18n="f.dslr.t">📷 DSLR &amp; mirrorless</h3><p data-i18n="f.dslr.p">Real full-resolution photos: Nikon, Canon, Sony, Fuji &amp; more on PC &amp; Mac – on Android e.g. Nikon D5600 and Z 50 II via USB.</p></div>
+      <div class="feature"><h3 data-i18n="f.webcam.t">🎥 USB webcams</h3><p data-i18n="f.webcam.p">Regular webcams like the Anker PowerConf C200, also on phones and tablets – or HDMI capture dongles for older cameras.</p></div>
+      <div class="feature"><h3 data-i18n="f.builtin.t">🤳 Built-in camera</h3><p data-i18n="f.builtin.p">Front or rear camera of your tablet – the picture rotates automatically with the device.</p></div>
     </div>
 
-    <h2>Für den Event-Einsatz</h2>
+    <h2 data-i18n="sec.events">Built for events</h2>
     <div class="features">
-      <div class="feature"><h3>🔒 Kiosk-Modus mit PIN</h3><p>Vollbild, Bildschirm bleibt an, Einstellungen nur mit Admin-PIN – Gäste können nichts verstellen.</p></div>
-      <div class="feature"><h3>🔋 Akku-Sparmodus</h3><p>Das Live-Bild läuft erst ab dem Countdown, dazwischen ruht die Kamera – schont Kamera- und Tablet-Akku.</p></div>
-      <div class="feature"><h3>📂 Ein Ordner pro Event</h3><p>Alle Fotos landen geordnet im Event-Ordner – auch wenn bis nach Mitternacht oder übers Wochenende gefeiert wird.</p></div>
-      <div class="feature"><h3>🧩 Ein USB-Hub, alles dran</h3><p>Tablet, Kamera und Selphy an einen USB-C-Hub mit Netzteil – ein Kabel zur Steckdose, fertig ist die Fotobox.</p></div>
-      <div class="feature"><h3>🔔 Updates im Blick</h3><p>Lumio zeigt dezent an, wenn eine neue Version erschienen ist – und funktioniert trotzdem komplett offline.</p></div>
-      <div class="feature"><h3>🌙 Offline &amp; privat</h3><p>Kein Konto, keine Werbung, kein Tracking. Alle Fotos bleiben auf deinem Gerät – auf Android in „Bilder/Lumio“.</p></div>
+      <div class="feature"><h3 data-i18n="f.kiosk.t">🔒 Kiosk mode with PIN</h3><p data-i18n="f.kiosk.p">Fullscreen, screen stays on, settings protected by an admin PIN – guests can't change anything.</p></div>
+      <div class="feature"><h3 data-i18n="f.battery.t">🔋 Battery saver</h3><p data-i18n="f.battery.p">The live view only runs starting with the countdown; in between, the camera rests – saving camera and tablet battery.</p></div>
+      <div class="feature"><h3 data-i18n="f.folder.t">📂 One folder per event</h3><p data-i18n="f.folder.p">All photos land neatly in the event folder – even when the party goes past midnight or over a weekend.</p></div>
+      <div class="feature"><h3 data-i18n="f.hub.t">🧩 One USB hub, everything plugged in</h3><p data-i18n="f.hub.p">Tablet, camera and Selphy on a single powered USB-C hub – one cable to the wall outlet, and your photo booth is ready.</p></div>
+      <div class="feature"><h3 data-i18n="f.updates.t">🔔 Updates at a glance</h3><p data-i18n="f.updates.p">Lumio discreetly lets you know when a new version is out – while still working completely offline.</p></div>
+      <div class="feature"><h3 data-i18n="f.offline.t">🌙 Offline &amp; private</h3><p data-i18n="f.offline.p">No account, no ads, no tracking. All photos stay on your device – in "Pictures/Lumio" on Android.</p></div>
     </div>
 
-    <h2>Android-App installieren</h2>
+    <h2 data-i18n="sec.install">Install the Android app</h2>
     <ol class="steps">
-      <li><strong>APK herunterladen</strong> – oben auf „Android“ tippen, direkt auf dem Tablet oder Handy.</li>
-      <li><strong>Installation erlauben</strong> – Android fragt beim Öffnen der Datei, ob der Browser Apps installieren darf. Einmal zulassen.</li>
-      <li><strong>Lumio starten</strong> – Kamera, Mikrofon und Fotos erlauben, Event-Namen im Admin-Menü eintragen (Standard-PIN 1234) – fertig.</li>
+      <li data-i18n-html="step.1"><strong>Download the APK</strong> – tap "Android" above directly on your tablet or phone.</li>
+      <li data-i18n-html="step.2"><strong>Allow installation</strong> – when opening the file, Android asks whether the browser may install apps. Allow it once.</li>
+      <li data-i18n-html="step.3"><strong>Start Lumio</strong> – grant camera, microphone and photo permissions, enter your event name in the admin menu (default PIN 1234) – done.</li>
     </ol>
 
     <footer>
-      <span>© 2026 Marcel Suffel · Lumio ist kostenlos, auch für den gewerblichen Einsatz auf Events (<a href="https://github.com/mazls/lumio/blob/main/LICENSE">PolyForm Shield 1.0.0</a>)</span>
-      <span><a href="datenschutz.html">Datenschutz</a> · <a href="https://github.com/mazls/lumio/issues">Kontakt &amp; Fehler melden</a></span>
+      <span data-i18n-html="footer.copy">© 2026 Marcel Suffel · Lumio is free, also for commercial use at events (<a href="https://github.com/mazls/lumio/blob/main/LICENSE">PolyForm Shield 1.0.0</a>)</span>
+      <span data-i18n-html="footer.links"><a href="datenschutz.html#english">Privacy</a> · <a href="https://github.com/mazls/lumio/issues">Contact &amp; Report Bugs</a></span>
     </footer>
   </div>
 
   <script>
-    // Shows the current release number; the download links work without it
-    fetch("https://api.github.com/repos/mazls/lumio/releases/latest")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (release) {
-        if (!release || !release.tag_name) return;
-        var date = new Date(release.published_at).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
-        document.getElementById("version").textContent = "Version " + release.tag_name.replace(/^v/, "") + " · " + date;
-      })
-      .catch(function () { });
+    (function () {
+      var DE = {
+        "page.title": "Lumio – Fotobox-App",
+        "page.desc": "Lumio ist eine kostenlose Fotobox-Software für Android, iPad, Mac, Windows, Linux und Raspberry Pi – ohne Abo, ohne Internetpflicht.",
+        "nav.privacy": "Datenschutz",
+        "hero.title": "Deine Fotobox.<br><span>Ohne Abo.</span>",
+        "hero.lead": "Lumio macht aus Tablet, iPad, Handy, Mac, PC oder Raspberry Pi eine Fotobox für Partys, Hochzeiten und Events – mit Kamera, Countdown, Looks und Sofortdruck auf dem Canon Selphy.",
+        "hero.version": "Neueste Version auf GitHub",
+        "dl.android": "APK für Tablets & Handys (ab Android 9)",
+        "dl.win": "PCs, Laptops & Touch-Geräte (x64)",
+        "dl.winArm": "Surface Pro & Laptops mit ARM-Chip",
+        "dl.linux": "Ubuntu, Debian, Fedora, Arch (x64)",
+        "dl.pi": "Pi 4 & Pi 5 mit 64-Bit-System",
+        "dl.mac": "Macs mit Apple-Chip (M1 und neuer)",
+        "dl.ipad": "Sideloading mit eigener Apple-ID (Anleitung)",
+        "dl.hint": 'Bald auch im Google Play Store. Alle Versionen und Änderungen: <a href="https://github.com/mazls/lumio/releases">Releases</a> · <a href="https://github.com/mazls/lumio/blob/main/CHANGELOG.md">Changelog</a>',
+        "shot.alt": "Lumio Startbildschirm mit Party-Hintergrund und Aufnahme-Modi",
+        "sec.guests": "Für die Gäste",
+        "f.modes.t": "📸 Sechs Aufnahme-Modi",
+        "f.modes.p": "Einzelfoto, 4er-Collage, Fotostreifen zum Zerschneiden, GIF aus vier Posen, Boomerang und Videobotschaft mit Ton.",
+        "f.countdown.t": "⏱️ Countdown & Vorschau",
+        "f.countdown.p": "Großer Countdown, Live-Bild der Kamera und das fertige Foto sofort auf dem Bildschirm – bei Serien auch jedes Zwischenbild.",
+        "f.looks.t": "🎨 Looks per Fingertipp",
+        "f.looks.p": "Original, Sonnig, Strahlend, Glam S/W, Vintage oder Kino – gespeichert und gedruckt wird der gewählte Look, das Original bleibt erhalten.",
+        "f.beauty.t": "✨ Schönheitsfilter",
+        "f.beauty.p": "Optionale, sanfte Hautglättung in drei Stufen. Augen, Lippen und Konturen bleiben scharf.",
+        "f.gallery.t": "🖼️ Event-Galerie",
+        "f.gallery.p": "Alle Fotos, GIFs und Videobotschaften des Abends zum Durchblättern und Nachdrucken – Löschen nur mit PIN.",
+        "f.orient.t": "📱 Hoch & quer",
+        "f.orient.p": "Die Oberfläche passt sich an: quer auf dem Tablet-Ständer, hochkant am Handy – hochkante Einzelfotos bekommen eine hochkante Karte.",
+        "sec.printing": "Drucken",
+        "f.selphy.t": "🖨️ Canon Selphy",
+        "f.selphy.p": "Randloser Sofortdruck auf 10×15-Fotokarten (CP1300, CP1500 & Co.) – auf Knopfdruck oder automatisch nach jeder Aufnahme.",
+        "f.usbWifi.t": "🔌 Per USB oder WLAN",
+        "f.usbWifi.p": "Android druckt direkt per USB-Kabel oder WLAN, ganz ohne Druckertreiber. Windows & Linux nutzen zusätzlich die installierten Drucker.",
+        "f.noRouter.t": "📶 Ohne Router",
+        "f.noRouter.p": "Kein WLAN vor Ort? Selphy per USB anschließen – oder den Hotspot des Tablets nutzen.",
+        "sec.cameras": "Kameras",
+        "f.dslr.t": "📷 Spiegelreflex & spiegellos",
+        "f.dslr.p": "Echte Fotos in voller Auflösung: Nikon, Canon, Sony, Fuji & mehr am PC & Mac – am Android-Gerät z. B. Nikon D5600 und Z 50 II per USB.",
+        "f.webcam.t": "🎥 USB-Webcams",
+        "f.webcam.p": "Normale Webcams wie die Anker PowerConf C200, auch am Handy und Tablet – oder HDMI-Grabber für ältere Kameras.",
+        "f.builtin.t": "🤳 Eingebaute Kamera",
+        "f.builtin.p": "Front- oder Rückkamera des Tablets – das Bild dreht sich automatisch mit dem Gerät.",
+        "sec.events": "Für den Event-Einsatz",
+        "f.kiosk.t": "🔒 Kiosk-Modus mit PIN",
+        "f.kiosk.p": "Vollbild, Bildschirm bleibt an, Einstellungen nur mit Admin-PIN – Gäste können nichts verstellen.",
+        "f.battery.t": "🔋 Akku-Sparmodus",
+        "f.battery.p": "Das Live-Bild läuft erst ab dem Countdown, dazwischen ruht die Kamera – schont Kamera- und Tablet-Akku.",
+        "f.folder.t": "📂 Ein Ordner pro Event",
+        "f.folder.p": "Alle Fotos landen geordnet im Event-Ordner – auch wenn bis nach Mitternacht oder übers Wochenende gefeiert wird.",
+        "f.hub.t": "🧩 Ein USB-Hub, alles dran",
+        "f.hub.p": "Tablet, Kamera und Selphy an einen USB-C-Hub mit Netzteil – ein Kabel zur Steckdose, fertig ist die Fotobox.",
+        "f.updates.t": "🔔 Updates im Blick",
+        "f.updates.p": "Lumio zeigt dezent an, wenn eine neue Version erschienen ist – und funktioniert trotzdem komplett offline.",
+        "f.offline.t": "🌙 Offline & privat",
+        "f.offline.p": "Kein Konto, keine Werbung, kein Tracking. Alle Fotos bleiben auf deinem Gerät – auf Android in „Bilder/Lumio“.",
+        "sec.install": "Android-App installieren",
+        "step.1": "<strong>APK herunterladen</strong> – oben auf „Android“ tippen, direkt auf dem Tablet oder Handy.",
+        "step.2": "<strong>Installation erlauben</strong> – Android fragt beim Öffnen der Datei, ob der Browser Apps installieren darf. Einmal zulassen.",
+        "step.3": "<strong>Lumio starten</strong> – Kamera, Mikrofon und Fotos erlauben, Event-Namen im Admin-Menü eintragen (Standard-PIN 1234) – fertig.",
+        "footer.copy": '© 2026 Marcel Suffel · Lumio ist kostenlos, auch für den gewerblichen Einsatz auf Events (<a href="https://github.com/mazls/lumio/blob/main/LICENSE">PolyForm Shield 1.0.0</a>)',
+        "footer.links": '<a href="datenschutz.html">Datenschutz</a> · <a href="https://github.com/mazls/lumio/issues">Kontakt &amp; Fehler melden</a>'
+      };
+
+      // Snapshot the default English strings directly from the DOM
+      var metaDesc = document.querySelector('meta[name="description"]');
+      var EN = {
+        "page.title": document.title,
+        "page.desc": metaDesc ? metaDesc.getAttribute("content") : ""
+      };
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        EN[el.getAttribute("data-i18n")] = el.textContent;
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+        EN[el.getAttribute("data-i18n-html")] = el.innerHTML;
+      });
+      document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
+        EN[el.getAttribute("data-i18n-alt")] = el.getAttribute("alt");
+      });
+
+      var currentLang = "en";
+      var latestRelease = null;
+
+      function detectLang() {
+        var params = new URLSearchParams(window.location.search);
+        var q = params.get("lang");
+        if (q === "de" || q === "en") return q;
+        try {
+          var saved = localStorage.getItem("lumio-lang");
+          if (saved === "de" || saved === "en") return saved;
+        } catch (e) { }
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (var i = 0; i < langs.length; i++) {
+          var l = (langs[i] || "").toLowerCase();
+          if (l.indexOf("de") === 0) return "de";
+          if (l.indexOf("en") === 0) return "en";
+        }
+        return "en";
+      }
+
+      function renderVersion() {
+        if (!latestRelease || !latestRelease.tag_name) return;
+        var locale = currentLang === "de" ? "de-DE" : "en-US";
+        var date = new Date(latestRelease.published_at).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+        document.getElementById("version").textContent = "Version " + latestRelease.tag_name.replace(/^v/, "") + " · " + date;
+      }
+
+      function applyLang(lang, persist) {
+        currentLang = lang === "de" ? "de" : "en";
+        var dict = currentLang === "de" ? DE : EN;
+
+        document.documentElement.lang = currentLang;
+        document.documentElement.dataset.lang = currentLang;
+        document.title = dict["page.title"];
+        if (metaDesc) metaDesc.setAttribute("content", dict["page.desc"]);
+
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-html");
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-alt");
+          if (dict[key] !== undefined) el.setAttribute("alt", dict[key]);
+        });
+
+        var navPrivacy = document.getElementById("nav-privacy");
+        if (navPrivacy) navPrivacy.setAttribute("href", currentLang === "de" ? "datenschutz.html" : "datenschutz.html#english");
+
+        document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-lang-btn") === currentLang ? "true" : "false");
+        });
+
+        renderVersion();
+
+        if (persist) {
+          try { localStorage.setItem("lumio-lang", currentLang); } catch (e) { }
+          var params = new URLSearchParams(window.location.search);
+          if (params.has("lang")) {
+            params.set("lang", currentLang);
+            history.replaceState(null, "", "?" + params.toString() + window.location.hash);
+          }
+        }
+      }
+
+      document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyLang(btn.getAttribute("data-lang-btn"), true);
+        });
+      });
+
+      applyLang(detectLang(), false);
+
+      // Shows the current release number; the download links work without it
+      fetch("https://api.github.com/repos/mazls/lumio/releases/latest")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (release) {
+          if (!release || !release.tag_name) return;
+          latestRelease = release;
+          renderVersion();
+        })
+        .catch(function () { });
+    })();
   </script>
 </body>
 </html>
